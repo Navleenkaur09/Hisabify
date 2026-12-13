@@ -1,0 +1,113 @@
+
+<div class="analysis-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Customer AI Analysis</h1>
+      <p>Understand individual customer financial behaviour with Gemini AI.</p>
+    </div>
+  </div>
+
+  <!-- Customer Selection -->
+  <div class="selection-card">
+
+    <h2>Select Customer</h2>
+
+    <div class="selection-controls">
+
+      <select
+        [(ngModel)]="selectedCustomerId"
+        [disabled]="loadingCustomers">
+
+        <option [ngValue]="0">-- Select a Customer --</option>
+
+        <option
+          *ngFor="let customer of customers"
+          [ngValue]="customer.customerId">
+
+          {{ customer.name }} ({{ customer.phone }})
+
+        </option>
+
+      </select>
+
+      <button
+        (click)="analyzeCustomer()"
+        [disabled]="loadingInsights || loadingCustomers || !selectedCustomerId">
+
+        {{ loadingInsights ? 'Analysing...' : '🤖 Analyse Customer' }}
+
+      </button>
+
+    </div>
+
+    <p *ngIf="loadingCustomers" class="loading-text">
+      Loading customers...
+    </p>
+
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loadingInsights" class="loading-card">
+    <h3>🤖 Gemini is analysing customer data...</h3>
+    <p>Please wait while Hisabo generates recommendations.</p>
+  </div>
+
+  <!-- Analysis Result -->
+  <div *ngIf="insights && !loadingInsights">
+
+    <div class="customer-heading">
+      <h2>{{ insights.customerName }}</h2>
+      <span>Customer ID: {{ insights.customerId }}</span>
+    </div>
+
+    <!-- Financial Statistics -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <p>Total Transactions</p>
+        <h2>{{ insights.totalTransactions }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Credit</p>
+        <h2>₹{{ insights.totalCredit | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Payments</p>
+        <h2>₹{{ insights.totalPayments | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Outstanding Balance</p>
+        <h2 [class.negative]="insights.outstandingBalance < 0">
+          ₹{{ insights.outstandingBalance | number:'1.2-2' }}
+        </h2>
+      </div>
+
+    </div>
+
+    <!-- Gemini Analysis -->
+    <div class="ai-card">
+
+      <div class="ai-heading">
+        <h2>🤖 Customer AI Report</h2>
+        <span>Powered by Gemini</span>
+      </div>
+
+      <div class="ai-response">
+        <markdown [data]="insights.aiInsights"></markdown>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+

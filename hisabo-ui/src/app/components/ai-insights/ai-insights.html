@@ -1,0 +1,73 @@
+
+<div class="insights-page">
+
+  <div class="page-header">
+    <div>
+      <h1>AI Business Insights</h1>
+      <p>Understand your business better with Gemini AI.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="loadInsights()"
+            [disabled]="loading">
+      ↻ Refresh Insights
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <h3>🤖 Analysing your business data...</h3>
+    <p>Please wait while Hisabo AI generates insights.</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+    <button (click)="loadInsights()">Try Again</button>
+  </div>
+
+  <div *ngIf="insights && !loading">
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <p>Total Customers</p>
+        <h2>{{ insights.totalCustomers }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Transactions</p>
+        <h2>{{ insights.totalTransactions }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Credit</p>
+        <h2>₹{{ insights.totalCredit | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Payments</p>
+        <h2>₹{{ insights.totalPayments | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Outstanding Balance</p>
+        <h2 [class.negative]="insights.outstandingBalance < 0">
+          ₹{{ insights.outstandingBalance | number:'1.2-2' }}
+        </h2>
+      </div>
+
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-heading">
+        <h2>🤖 Hisabo AI Analysis</h2>
+        <span>Powered by Gemini</span>
+      </div>
+
+      <div class="ai-response">
+  <markdown [data]="insights.aiInsights"></markdown>
+</div>
+    </div>
+
+  </div>
+
+</div>

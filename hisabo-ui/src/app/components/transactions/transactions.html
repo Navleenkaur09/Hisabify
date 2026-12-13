@@ -1,0 +1,282 @@
+
+
+
+<div class="transactions-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Transactions</h1>
+      <p>Manage customer credits and payments.</p>
+    </div>
+
+    <button class="add-button" (click)="openAddForm()">
+      + Add Transaction
+    </button>
+  </div>
+
+  <!-- Success and Error Messages -->
+  <p class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </p>
+
+  <p class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <!-- Add / Edit Transaction Form -->
+ <div class="form-card" [hidden]="!showForm">
+
+    <h2>{{ editingTransactionId ? 'Edit Transaction' : 'Add New Transaction' }}</h2>
+
+    <form (ngSubmit)="addTransaction()">
+
+      <div class="form-group">
+        <label>Select Customer *</label>
+
+        <select name="customerId"
+          [(ngModel)]="newTransaction.customerId" required>
+
+          <option [ngValue]="0" disabled>Select a customer</option>
+
+          <option *ngFor="let customer of customers"
+            [ngValue]="customer.customerId">
+            {{ customer.name }} - {{ customer.phone }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Item / Description *</label>
+
+        <input type="text"
+          name="itemName"
+          [(ngModel)]="newTransaction.itemName"
+          placeholder="e.g. Rice, Oil, Cash Payment"
+          required />
+      </div>
+
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+
+        <input type="number"
+          name="amount"
+          [(ngModel)]="newTransaction.amount"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter amount"
+          required />
+      </div>
+
+      <div class="form-group">
+        <label>Transaction Type *</label>
+
+        <select name="type"
+          [(ngModel)]="newTransaction.type" required>
+
+          <option value="Credit">Credit</option>
+          <option value="Payment">Payment</option>
+
+        </select>
+      </div>
+
+      <div class="form-actions">
+
+        <button type="button"
+          class="cancel-button"
+          (click)="cancelForm()">
+          Cancel
+        </button>
+
+        <button type="submit"
+          class="save-button"
+          [disabled]="saving">
+          {{
+            saving
+              ? 'Saving...'
+              : (editingTransactionId ? 'Update Transaction' : 'Save Transaction')
+          }}
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Transaction Summary -->
+  <div class="transaction-summary">
+
+    <div class="summary-card">
+      <h3>Total Credit</h3>
+      <h2>₹{{ totalCredit }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <h3>Total Payments</h3>
+      <h2>₹{{ totalPayments }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <h3>Outstanding Balance</h3>
+      <h2>₹{{ outstandingBalance }}</h2>
+    </div>
+
+  </div>
+
+  <!-- Customer-wise Transaction History -->
+  <div class="customer-history">
+
+    <h2>Customer-wise Transaction History</h2>
+
+    <div class="form-group">
+      <label>Select Customer</label>
+
+      <select name="selectedCustomer"
+        [(ngModel)]="selectedCustomerId"
+        (ngModelChange)="loadCustomerTransactions()">
+
+        <option [ngValue]="0">Select a customer</option>
+
+        <option *ngFor="let customer of customers"
+          [ngValue]="customer.customerId">
+          {{ customer.name }} - {{ customer.phone }}
+        </option>
+
+      </select>
+    </div>
+
+    <!-- Customer Balance Summary -->
+    <div class="transaction-summary"
+      *ngIf="selectedCustomerId > 0">
+
+      <div class="summary-card">
+        <h3>Customer Credit</h3>
+        <h2>₹{{ customerCredit }}</h2>
+      </div>
+
+      <div class="summary-card">
+        <h3>Customer Payments</h3>
+        <h2>₹{{ customerPayments }}</h2>
+      </div>
+
+      <div class="summary-card">
+        <h3>Outstanding Balance</h3>
+        <h2>₹{{ customerBalance }}</h2>
+      </div>
+
+    </div>
+
+    <!-- Individual Customer Transactions -->
+    <div class="transaction-table"
+      *ngIf="selectedCustomerId > 0">
+
+      <h2>Selected Customer Transactions</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Transaction ID</th>
+            <th>Item</th>
+            <th>Amount</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let transaction of customerTransactions">
+
+            <td>{{ transaction.transactionId }}</td>
+            <td>{{ transaction.itemName }}</td>
+            <td>₹{{ transaction.amount }}</td>
+            <td>{{ transaction.type }}</td>
+            <td>{{ transaction.transactionDate | date:'dd-MM-yyyy' }}</td>
+
+            <td>
+              <button type="button"
+                class="edit-button"
+                (click)="editTransaction(transaction)">
+                Edit
+              </button>
+
+              <button type="button"
+                class="delete-button"
+                (click)="deleteTransaction(transaction.transactionId!)">
+                Delete
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="customerTransactions.length === 0">
+            <td colspan="6">No transactions found for this customer.</td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Complete Transaction History -->
+  <div class="transaction-table">
+
+    <h2>Transaction History</h2>
+
+    <p *ngIf="loading">Loading transactions...</p>
+
+    <table *ngIf="!loading">
+
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Customer ID</th>
+          <th>Item</th>
+          <th>Amount</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let transaction of transactions">
+
+          <td>{{ transaction.transactionId }}</td>
+          <td>{{ transaction.customerId }}</td>
+          <td>{{ transaction.itemName }}</td>
+          <td>₹{{ transaction.amount }}</td>
+          <td>{{ transaction.type }}</td>
+          <td>{{ transaction.transactionDate | date:'dd-MM-yyyy' }}</td>
+
+          <td>
+            <button
+  type="button"
+  class="edit-button"
+  (click)="editTransaction(transaction)">
+  Edit
+</button>
+            <button type="button"
+              class="delete-button"
+              (click)="deleteTransaction(transaction.transactionId!)">
+              Delete
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="transactions.length === 0">
+          <td colspan="7">No transactions available.</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

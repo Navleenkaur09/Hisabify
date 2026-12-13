@@ -1,0 +1,6 @@
+@Hisabo.Api_HostAddress = http://localhost:5162
+
+GET {{Hisabo.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

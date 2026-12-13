@@ -1,0 +1,110 @@
+
+<div class="all-customers-page">
+
+  <div class="page-header">
+    <div>
+      <h1>All-Customer AI Analysis</h1>
+      <p>Analyse customer financial performance using Gemini AI.</p>
+    </div>
+
+    <button (click)="loadInsights()" [disabled]="loading">
+      ↻ {{ loading ? 'Analysing...' : 'Refresh Analysis' }}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-card">
+    <h3>🤖 Gemini is analysing all customer records...</h3>
+    <p>Please wait while Hisabo prepares your business report.</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+    <button (click)="loadInsights()">Try Again</button>
+  </div>
+
+  <div *ngIf="insights && !loading">
+
+    <!-- Overall Statistics -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <p>Total Customers</p>
+        <h2>{{ insights.totalCustomers }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Credit</p>
+        <h2>₹{{ insights.totalCredit | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Total Payments</p>
+        <h2>₹{{ insights.totalPayments | number:'1.2-2' }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <p>Overall Outstanding</p>
+        <h2 [class.negative]="insights.totalOutstanding < 0">
+          ₹{{ insights.totalOutstanding | number:'1.2-2' }}
+        </h2>
+      </div>
+
+    </div>
+
+    <!-- Customer Financial Table -->
+    <div class="table-card">
+
+      <h2>Customer Financial Overview</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Transactions</th>
+              <th>Credit</th>
+              <th>Payments</th>
+              <th>Outstanding</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let customer of insights.customerSummaries">
+
+              <td>{{ customer.name }}</td>
+
+              <td>{{ customer.totalTransactions }}</td>
+
+              <td>₹{{ customer.totalCredit | number:'1.2-2' }}</td>
+
+              <td>₹{{ customer.totalPayments | number:'1.2-2' }}</td>
+
+              <td [class.negative]="customer.outstandingBalance < 0">
+                ₹{{ customer.outstandingBalance | number:'1.2-2' }}
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- AI Report -->
+    <div class="ai-card">
+
+      <div class="ai-heading">
+        <h2>🤖 Hisabo AI Business Report</h2>
+        <span>Powered by Gemini</span>
+      </div>
+
+      <div class="ai-response">
+        <markdown [data]="insights.aiInsights"></markdown>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+

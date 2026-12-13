@@ -1,0 +1,120 @@
+
+@if (showLayout) {
+
+  <div class="app-layout">
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="menu-toggle"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen"
+        aria-label="Toggle navigation">
+        {{ menuOpen ? '✕' : '☰' }}
+      </button>
+
+      <h2>Hisabo</h2>
+      <span>Smart Khata Management</span>
+    </header>
+
+    <!-- Mobile Overlay -->
+    @if (menuOpen) {
+      <div class="sidebar-overlay"
+        (click)="closeMenu()">
+      </div>
+    }
+
+    <!-- Sidebar -->
+    <aside class="sidebar"
+      [class.mobile-open]="menuOpen">
+
+      <div class="brand">
+        <div class="brand-icon">H</div>
+        <div>
+          <h2>Hisabo</h2>
+          <span>Smart Khata Management</span>
+        </div>
+      </div>
+
+      <div class="menu-heading">MAIN MENU</div>
+
+      <nav class="navigation">
+
+        <a routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>🏠</span> Dashboard
+        </a>
+
+        <a routerLink="/customers"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>👥</span> Customers
+        </a>
+
+        <a routerLink="/transactions"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>💳</span> Transactions
+        </a>
+
+      </nav>
+
+      <div class="menu-heading secondary-heading">MORE</div>
+
+      <nav class="navigation">
+
+        <a routerLink="/ai-insights"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>🤖</span> AI Insights
+        </a>
+
+        <a routerLink="/customer-ai-analysis"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>👤</span> Customer AI Analysis
+        </a>
+
+        <a routerLink="/all-customers-ai"
+          routerLinkActive="active"
+          (click)="closeMenu()"
+          class="nav-item">
+          <span>👥</span> All-Customer AI Analysis
+        </a>
+
+        <a class="nav-item"
+          (click)="logout()">
+          <span>🚪</span> Logout
+        </a>
+
+      </nav>
+
+      <!-- Profile -->
+      <div class="sidebar-footer">
+        <div class="profile-icon">👤</div>
+        <div>
+          <strong>Business Owner</strong>
+          <span>My Account</span>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+} @else {
+  <router-outlet></router-outlet>
+}
+
+

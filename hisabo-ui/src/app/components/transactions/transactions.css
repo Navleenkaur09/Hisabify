@@ -1,0 +1,225 @@
+
+:host {
+  display: block;
+}
+
+.transactions-page {
+  padding: 35px;
+  min-height: 100vh;
+  background: #f7f9fc;
+  box-sizing: border-box;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.page-header h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+  color: #1f2937;
+}
+
+.page-header p {
+  color: #777;
+  margin: 0;
+}
+
+.transaction-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 30px;
+}
+
+.summary-card,
+.transaction-table {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.summary-card h3 {
+  color: #777;
+  font-size: 14px;
+  margin: 0;
+}
+
+.summary-card h2 {
+  font-size: 25px;
+  color: #123b2a;
+  margin: 15px 0 0;
+}
+
+.transaction-table h2 {
+  font-size: 20px;
+  margin: 0;
+  color: #1f2937;
+}
+
+.transaction-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.transaction-table th {
+  color: #64748b;
+  font-size: 13px;
+  text-align: left;
+  background: #f8fafc;
+}
+
+.transaction-table th,
+.transaction-table td {
+  padding: 15px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.transaction-table td {
+  color: #374151;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 800px) {
+  .transaction-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .transactions-page {
+    padding: 20px;
+    overflow-x: auto;
+  }
+}
+
+
+.add-button,
+.save-button {
+  background: #176b4d;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.form-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  border: 1px solid #e5e7eb;
+}
+
+.form-card h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.cancel-button {
+  background: #eee;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success-message {
+  color: #15803d;
+  margin-bottom: 15px;
+}
+
+.customer-history {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  border: 1px solid #e5e7eb;
+}
+
+.customer-history > h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #1f2937;
+}
+
+.customer-history .form-group {
+  max-width: 450px;
+  margin-bottom: 25px;
+}
+
+.customer-history .transaction-summary {
+  margin-top: 20px;
+}
+
+.customer-history .transaction-table {
+  margin-top: 20px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+.edit-button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.delete-button {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 7px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.edit-button:hover,
+.delete-button:hover {
+  opacity: 0.85;
+}
+
