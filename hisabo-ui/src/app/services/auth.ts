@@ -1,7 +1,9 @@
 
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface AuthResponse {
   token: string;
@@ -13,12 +15,12 @@ interface AuthResponse {
 })
 export class Auth {
 
-  private apiUrl = 'http://localhost:5162/api/Auth';
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
   register(email: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, {
+    return this.http.post(`${this.apiUrl}register`, {
       email,
       password
     });
@@ -26,7 +28,7 @@ export class Auth {
 
   login(email: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
-      `${this.apiUrl}/login`,
+      `${this.apiUrl}login`,
       { email, password }
     ).pipe(
       tap(response => {

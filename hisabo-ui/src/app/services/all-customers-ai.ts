@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface CustomerSummary {
   customerId: number;
@@ -26,8 +27,7 @@ export interface AllCustomersAIInsights {
 })
 export class AllCustomersAIService {
 
-  private apiUrl = 'http://localhost:5162/api/AIInsights';
-
+  private apiUrl = `${environment.apiUrl}AIInsights`;
   constructor(private http: HttpClient) {}
 
   getAllCustomerInsights(): Observable<AllCustomersAIInsights> {

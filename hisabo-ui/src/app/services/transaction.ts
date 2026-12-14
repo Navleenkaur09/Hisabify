@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Transaction {
   transactionId?: number;
@@ -19,7 +20,7 @@ export interface Transaction {
 })
 export class TransactionService {
 
-  private apiUrl = 'http://localhost:5162/api/Transactions';
+  private apiUrl = `${environment.apiUrl}Transactions`;
 
   constructor(private http: HttpClient) {}
 
