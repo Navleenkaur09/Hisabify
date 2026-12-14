@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -8,6 +7,12 @@ using Hisabo.Api.Models;
 
 namespace Hisabo.Api.Controllers
 {
+    public class PayUdharRequest
+    {
+        public decimal? Amount { get; set; }
+        public string? ItemName { get; set; }
+    }
+
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
@@ -94,10 +99,37 @@ namespace Hisabo.Api.Controllers
 
                 if (transaction.Amount > balance)
                     return BadRequest(
-                        $"Payment cannot exceed outstanding balance of ₹{balance}.");
+                        $"Payment cannot exceed outstanding balance of ₹{balance:0.00}.");
+
+                if (transaction.LinkedCreditTransactionId.HasValue)
+                {
+                    var linkedCredit = await _context.Transactions.FirstOrDefaultAsync(t =>
+                        t.TransactionId == transaction.LinkedCreditTransactionId.Value &&
+                        t.CustomerId == transaction.CustomerId &&
+                        t.UserId == userId &&
+                        t.Type == "Credit");
+
+                    if (linkedCredit == null)
+                        return NotFound("Linked udhar transaction not found.");
+
+                    var remaining = linkedCredit.Amount - linkedCredit.PaidAmount;
+                    if (transaction.Amount > remaining)
+                        return BadRequest(
+                            $"Payment cannot exceed remaining udhar of ₹{remaining:0.00}.");
+
+                    linkedCredit.PaidAmount += transaction.Amount;
+                    linkedCredit.PaidDate = DateTime.UtcNow;
+                }
+            }
+            else
+            {
+                transaction.LinkedCreditTransactionId = null;
             }
 
             transaction.TransactionId = 0;
+            transaction.ItemName = transaction.ItemName.Trim();
+            transaction.PaidAmount = 0;
+            transaction.PaidDate = null;
             transaction.TransactionDate = DateTime.UtcNow;
             transaction.UserId = userId;
 
@@ -105,6 +137,74 @@ namespace Hisabo.Api.Controllers
             await _context.SaveChangesAsync();
 
             return StatusCode(201, transaction);
+        }
+
+        // POST: api/Transactions/1/pay
+        [HttpPost("{id}/pay")]
+        public async Task<IActionResult> PayUdhar(int id, [FromBody] PayUdharRequest? request)
+        {
+            var userId = GetUserId();
+
+            var credit = await _context.Transactions
+                .FirstOrDefaultAsync(t => t.TransactionId == id && t.UserId == userId);
+
+            if (credit == null)
+                return NotFound("Transaction not found.");
+
+            if (credit.Type != "Credit")
+                return BadRequest("Only Credit (Udhar) transactions can be settled with a payment.");
+
+            var remaining = credit.Amount - credit.PaidAmount;
+            if (remaining <= 0)
+                return BadRequest("This udhar is already fully paid.");
+
+            var payAmount = (request?.Amount is > 0) ? request.Amount.Value : remaining;
+
+            if (payAmount > remaining)
+                return BadRequest($"Payment cannot exceed remaining udhar of ₹{remaining:0.00}.");
+
+            var totalCredit = await _context.Transactions
+                .Where(t => t.CustomerId == credit.CustomerId &&
+                            t.UserId == userId && t.Type == "Credit")
+                .SumAsync(t => (decimal?)t.Amount) ?? 0;
+
+            var totalPayments = await _context.Transactions
+                .Where(t => t.CustomerId == credit.CustomerId &&
+                            t.UserId == userId && t.Type == "Payment")
+                .SumAsync(t => (decimal?)t.Amount) ?? 0;
+
+            var balance = totalCredit - totalPayments;
+            if (payAmount > balance)
+                return BadRequest($"Payment cannot exceed outstanding customer balance of ₹{balance:0.00}.");
+
+            var now = DateTime.UtcNow;
+            var payment = new Transaction
+            {
+                CustomerId = credit.CustomerId,
+                ItemName = string.IsNullOrWhiteSpace(request?.ItemName)
+                    ? $"Payment for {credit.ItemName}"
+                    : request.ItemName.Trim(),
+                Amount = payAmount,
+                Type = "Payment",
+                PaidAmount = 0,
+                PaidDate = null,
+                LinkedCreditTransactionId = credit.TransactionId,
+                TransactionDate = now,
+                UserId = userId
+            };
+
+            credit.PaidAmount += payAmount;
+            credit.PaidDate = now;
+
+            _context.Transactions.Add(payment);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Udhar payment recorded successfully.",
+                creditTransaction = credit,
+                paymentTransaction = payment
+            });
         }
 
         // GET: api/Transactions/customer/1/balance
@@ -169,6 +269,19 @@ namespace Hisabo.Api.Controllers
             if (!customerExists)
                 return NotFound("Customer not found.");
 
+            if (transaction.Type == "Credit" && updatedTransaction.Type == "Credit")
+            {
+                if (updatedTransaction.Amount < transaction.PaidAmount)
+                    return BadRequest(
+                        $"Amount cannot be less than already paid amount of ₹{transaction.PaidAmount:0.00}.");
+
+                if (transaction.CustomerId != updatedTransaction.CustomerId && transaction.PaidAmount > 0)
+                    return BadRequest("Cannot change customer on an udhar that already has recorded payments.");
+            }
+
+            if (transaction.Type == "Credit" && updatedTransaction.Type == "Payment" && transaction.PaidAmount > 0)
+                return BadRequest("Cannot change an udhar with recorded payments into a payment.");
+
             var otherTransactions = _context.Transactions
                 .Where(t => t.CustomerId == updatedTransaction.CustomerId &&
                             t.UserId == userId &&
@@ -189,6 +302,36 @@ namespace Hisabo.Api.Controllers
 
             if (totalPayments > totalCredit)
                 return BadRequest("Payment cannot exceed outstanding balance.");
+
+            if (transaction.Type == "Payment" && transaction.LinkedCreditTransactionId.HasValue)
+            {
+                var linkedCredit = await _context.Transactions.FirstOrDefaultAsync(t =>
+                    t.TransactionId == transaction.LinkedCreditTransactionId.Value &&
+                    t.UserId == userId &&
+                    t.Type == "Credit");
+
+                if (linkedCredit != null)
+                {
+                    if (updatedTransaction.Type == "Payment" &&
+                        updatedTransaction.CustomerId == linkedCredit.CustomerId)
+                    {
+                        var nextPaid = linkedCredit.PaidAmount - transaction.Amount + updatedTransaction.Amount;
+                        if (nextPaid > linkedCredit.Amount)
+                            return BadRequest(
+                                $"Payment cannot exceed the linked udhar amount of ₹{linkedCredit.Amount:0.00}.");
+
+                        linkedCredit.PaidAmount = Math.Max(0, nextPaid);
+                        linkedCredit.PaidDate = linkedCredit.PaidAmount > 0 ? DateTime.UtcNow : null;
+                    }
+                    else
+                    {
+                        linkedCredit.PaidAmount = Math.Max(0, linkedCredit.PaidAmount - transaction.Amount);
+                        if (linkedCredit.PaidAmount == 0)
+                            linkedCredit.PaidDate = null;
+                        transaction.LinkedCreditTransactionId = null;
+                    }
+                }
+            }
 
             transaction.CustomerId = updatedTransaction.CustomerId;
             transaction.ItemName = updatedTransaction.ItemName.Trim();
@@ -212,6 +355,32 @@ namespace Hisabo.Api.Controllers
 
             if (transaction == null)
                 return NotFound("Transaction not found.");
+
+            if (transaction.Type == "Payment" && transaction.LinkedCreditTransactionId.HasValue)
+            {
+                var linkedCredit = await _context.Transactions.FirstOrDefaultAsync(t =>
+                    t.TransactionId == transaction.LinkedCreditTransactionId.Value &&
+                    t.UserId == userId &&
+                    t.Type == "Credit");
+
+                if (linkedCredit != null)
+                {
+                    linkedCredit.PaidAmount = Math.Max(0, linkedCredit.PaidAmount - transaction.Amount);
+                    if (linkedCredit.PaidAmount == 0)
+                        linkedCredit.PaidDate = null;
+                }
+            }
+            else if (transaction.Type == "Credit")
+            {
+                var childPayments = await _context.Transactions
+                    .Where(t => t.LinkedCreditTransactionId == id && t.UserId == userId)
+                    .ToListAsync();
+
+                foreach (var p in childPayments)
+                {
+                    p.LinkedCreditTransactionId = null;
+                }
+            }
 
             _context.Transactions.Remove(transaction);
             await _context.SaveChangesAsync();

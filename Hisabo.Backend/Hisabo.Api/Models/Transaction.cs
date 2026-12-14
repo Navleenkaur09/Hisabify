@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Hisabo.Api.Models
 {
     public class Transaction
@@ -8,9 +10,17 @@ namespace Hisabo.Api.Models
 
         public string ItemName { get; set; } = string.Empty;
 
+        [Column(TypeName = "decimal(18,2)")]
         public decimal Amount { get; set; }
 
         public string Type { get; set; } = string.Empty;
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal PaidAmount { get; set; } = 0;
+
+        public DateTime? PaidDate { get; set; }
+
+        public int? LinkedCreditTransactionId { get; set; }
 
         public string? UserId { get; set; }
 

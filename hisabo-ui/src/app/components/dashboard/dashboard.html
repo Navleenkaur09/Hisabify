@@ -194,12 +194,23 @@
             <td>{{ transaction.itemName }}</td>
             <td>{{ transaction.transactionDate | date:'dd MMM yyyy' }}</td>
             <td>
-              <span
-                class="badge"
-                [class.badge-credit]="transaction.type.toLowerCase() === 'credit'"
-                [class.badge-payment]="transaction.type.toLowerCase() === 'payment'">
-                {{ transaction.type }}
-              </span>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span
+                  class="badge"
+                  [class.badge-credit]="transaction.type.toLowerCase() === 'credit'"
+                  [class.badge-payment]="transaction.type.toLowerCase() === 'payment'">
+                  {{ transaction.type === 'Credit' ? 'Udhar' : 'Payment' }}
+                </span>
+
+                <ng-container *ngIf="transaction.type.toLowerCase() === 'credit'">
+                  <span *ngIf="getUdharStatus(transaction) === 'paid'" class="badge badge-payment">
+                    Paid
+                  </span>
+                  <span *ngIf="getUdharStatus(transaction) === 'partial'" class="badge badge-neutral">
+                    Partial
+                  </span>
+                </ng-container>
+              </div>
             </td>
             <td
               class="text-right amount-cell"

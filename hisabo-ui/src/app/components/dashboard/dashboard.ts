@@ -12,6 +12,8 @@ import {
   TransactionService
 } from '../../services/transaction';
 
+import { buildUdharPaidMap, UdharStatus } from '../../utils/ledger';
+
 @Component({
   selector: 'app-dashboard',
   imports: [CommonModule, RouterLink],
@@ -23,6 +25,7 @@ export class Dashboard implements OnInit {
   customers: Customer[] = [];
   transactions: Transaction[] = [];
   private customerMap = new Map<number, string>();
+  private udharPaidMap = new Map<number, number>();
 
   totalCustomers = 0;
   totalCredit = 0;
@@ -68,6 +71,16 @@ export class Dashboard implements OnInit {
     return (parts[0] || 'C').slice(0, 2).toUpperCase();
   }
 
+  getUdharStatus(transaction: Transaction): UdharStatus {
+    if (transaction.type.toLowerCase() !== 'credit' || !transaction.transactionId) {
+      return 'unpaid';
+    }
+    const paid = this.udharPaidMap.get(transaction.transactionId) ?? (transaction.paidAmount ?? 0);
+    if (paid >= transaction.amount - 0.005) return 'paid';
+    if (paid > 0) return 'partial';
+    return 'unpaid';
+  }
+
   loadDashboardData(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -95,6 +108,7 @@ export class Dashboard implements OnInit {
     this.transactionService.getTransactions().subscribe({
       next: (data: Transaction[]) => {
         this.transactions = data;
+        this.udharPaidMap = buildUdharPaidMap(data);
 
         this.totalCredit = data
           .filter(t => t.type.toLowerCase() === 'credit')

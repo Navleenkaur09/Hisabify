@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -9,6 +8,9 @@ export interface Transaction {
   itemName: string;
   amount: number;
   type: string;
+  paidAmount?: number;
+  paidDate?: string | null;
+  linkedCreditTransactionId?: number | null;
   transactionDate?: string;
 }
 
@@ -35,6 +37,13 @@ export class TransactionService {
 
   updateTransaction(id: number, transaction: Transaction): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, transaction);
+  }
+
+  payUdhar(id: number, amount?: number, itemName?: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/pay`, {
+      amount,
+      itemName
+    });
   }
 
   deleteTransaction(id: number): Observable<any> {

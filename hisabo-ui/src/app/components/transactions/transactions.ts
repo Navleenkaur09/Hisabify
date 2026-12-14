@@ -12,6 +12,12 @@ import {
   CustomerService
 } from '../../services/customer';
 
+import {
+  buildUdharPaidMap,
+  extractApiError,
+  UdharStatus
+} from '../../utils/ledger';
+
 @Component({
   selector: 'app-transactions',
   imports: [CommonModule, FormsModule],
@@ -23,6 +29,7 @@ export class Transactions implements OnInit {
   transactions: Transaction[] = [];
   customers: Customer[] = [];
   private customerMap = new Map<number, string>();
+  private udharPaidMap = new Map<number, number>();
 
   loading = true;
   saving = false;
@@ -32,6 +39,14 @@ export class Transactions implements OnInit {
 
   showForm = false;
   editingTransactionId: number | null = null;
+  editingTransactionRef: Transaction | null = null;
+
+  // Settle / Pay Udhar modal state
+  payingTransaction: Transaction | null = null;
+  payAmount = 0;
+  payNote = '';
+  payError = '';
+  payingSaving = false;
 
   transactionIdToDelete: number | null = null;
   deleting = false;
@@ -101,6 +116,25 @@ export class Transactions implements OnInit {
     return (parts[0] || 'C').slice(0, 2).toUpperCase();
   }
 
+  getPaidAmount(transaction: Transaction): number {
+    if (transaction.type.toLowerCase() !== 'credit' || !transaction.transactionId) {
+      return 0;
+    }
+    return this.udharPaidMap.get(transaction.transactionId) ?? (transaction.paidAmount ?? 0);
+  }
+
+  getRemainingUdhar(transaction: Transaction): number {
+    if (transaction.type.toLowerCase() !== 'credit') return 0;
+    return Math.max(0, +(transaction.amount - this.getPaidAmount(transaction)).toFixed(2));
+  }
+
+  getUdharStatus(transaction: Transaction): UdharStatus {
+    const paid = this.getPaidAmount(transaction);
+    if (paid >= transaction.amount - 0.005) return 'paid';
+    if (paid > 0) return 'partial';
+    return 'unpaid';
+  }
+
   loadCustomers(): void {
     this.customerService.getCustomers().subscribe({
       next: (data) => {
@@ -127,6 +161,7 @@ export class Transactions implements OnInit {
     this.transactionService.getTransactions().subscribe({
       next: (data: Transaction[]) => {
         this.transactions = data;
+        this.udharPaidMap = buildUdharPaidMap(data);
         this.calculateTotals(data);
         this.loading = false;
         this.cdr.detectChanges();
@@ -155,6 +190,7 @@ export class Transactions implements OnInit {
 
   openAddForm(): void {
     this.editingTransactionId = null;
+    this.editingTransactionRef = null;
     this.resetForm();
 
     if (this.selectedCustomerId > 0) {
@@ -168,6 +204,7 @@ export class Transactions implements OnInit {
 
   editTransaction(transaction: Transaction): void {
     this.editingTransactionId = transaction.transactionId!;
+    this.editingTransactionRef = transaction;
 
     this.newTransaction = {
       customerId: transaction.customerId,
@@ -181,6 +218,68 @@ export class Transactions implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     this.cdr.detectChanges();
+  }
+
+  openPayModal(transaction: Transaction): void {
+    const remaining = this.getRemainingUdhar(transaction);
+    if (remaining <= 0) return;
+
+    this.showForm = false;
+    this.payingTransaction = transaction;
+    this.payAmount = remaining;
+    this.payNote = `Payment for ${transaction.itemName}`;
+    this.payError = '';
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.detectChanges();
+  }
+
+  closePayModal(): void {
+    this.payingTransaction = null;
+    this.payAmount = 0;
+    this.payNote = '';
+    this.payError = '';
+  }
+
+  submitUdharPayment(): void {
+    if (!this.payingTransaction?.transactionId) return;
+
+    const remaining = this.getRemainingUdhar(this.payingTransaction);
+    if (!Number.isFinite(this.payAmount) || this.payAmount <= 0) {
+      this.payError = 'Please enter a valid payment amount greater than 0.';
+      return;
+    }
+
+    if (this.payAmount > remaining + 0.001) {
+      this.payError = `Payment cannot exceed remaining udhar of ₹${remaining.toFixed(2)}.`;
+      return;
+    }
+
+    this.payingSaving = true;
+    this.payError = '';
+
+    this.transactionService
+      .payUdhar(this.payingTransaction.transactionId, this.payAmount, this.payNote)
+      .subscribe({
+        next: () => {
+          const customerName = this.getCustomerName(this.payingTransaction!.customerId);
+          this.payingSaving = false;
+          this.closePayModal();
+          this.successMessage = `Payment recorded! ${customerName}'s udhar ledger is updated.`;
+
+          this.loadTransactions();
+          if (this.selectedCustomerId > 0) {
+            this.loadCustomerTransactions();
+          }
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          console.error('Error recording udhar payment:', error);
+          this.payingSaving = false;
+          this.payError = extractApiError(error, 'Unable to record payment for this udhar.');
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   addTransaction(): void {
@@ -217,6 +316,7 @@ export class Transactions implements OnInit {
           : 'Transaction added successfully!';
 
         this.editingTransactionId = null;
+        this.editingTransactionRef = null;
         this.resetForm();
 
         this.loadTransactions();
@@ -231,11 +331,10 @@ export class Transactions implements OnInit {
         console.error('Error saving transaction:', error);
         this.saving = false;
 
-        this.errorMessage =
-          error.error?.message ||
-          (isEditing
-            ? 'Unable to update transaction.'
-            : 'Unable to add transaction.');
+        this.errorMessage = extractApiError(
+          error,
+          isEditing ? 'Unable to update transaction.' : 'Unable to add transaction.'
+        );
 
         this.cdr.detectChanges();
       }
@@ -275,9 +374,7 @@ export class Transactions implements OnInit {
         console.error('Error deleting transaction:', error);
         this.deleting = false;
         this.transactionIdToDelete = null;
-        this.errorMessage =
-          error.error?.message ||
-          'Unable to delete transaction.';
+        this.errorMessage = extractApiError(error, 'Unable to delete transaction.');
         this.cdr.detectChanges();
       }
     });
@@ -321,6 +418,7 @@ export class Transactions implements OnInit {
 
   cancelForm(): void {
     this.showForm = false;
+    this.editingTransactionRef = null;
     this.resetForm();
   }
 

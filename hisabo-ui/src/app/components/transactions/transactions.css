@@ -108,11 +108,11 @@
   color: var(--text-primary) !important;
 }
 
-.row-actions {
-  display: inline-flex;
+.status-stack {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .type-segment {
@@ -145,18 +145,94 @@
   border-color: var(--success-border);
 }
 
-.skeleton-rows {
-  padding: 16px 20px;
+.settle-callout {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-50);
+  border: 1px solid var(--success-border);
 }
 
-.skeleton-row {
+.settle-callout strong {
+  display: block;
+  font-size: 13px;
+  color: var(--brand-900);
+}
+
+.settle-callout p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--brand-800);
+}
+
+.locked-type-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.locked-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.udhar-summary-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.udhar-summary-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.udhar-summary-row strong {
+  color: var(--text-primary);
+}
+
+.udhar-summary-row strong.positive {
+  color: var(--success-text);
+}
+
+.udhar-summary-row.total {
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.amount-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quick-fill-btn {
+  border: none;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.quick-fill-btn:hover {
+  background: var(--brand-100);
 }
 
 @media (max-width: 720px) {

@@ -1222,3 +1222,57 @@ a {
     padding: 28px 24px;
   }
 }
+
+/* ==========================================================================
+   Shared Table Row Actions, Skeletons & Udhar Status Badges
+   ========================================================================== */
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.skeleton-rows {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.badge-settled {
+  background: var(--brand-100);
+  color: var(--brand-800);
+  border: 1px solid #a7f3d0;
+}
+
+.badge-partial {
+  background: var(--info-bg);
+  color: var(--info-text);
+  border: 1px solid var(--info-border);
+}
+
+.badge-unpaid {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.btn-pay {
+  background: var(--brand-50);
+  color: var(--brand-800);
+  border: 1px solid var(--success-border);
+}
+
+.btn-pay:hover:not(:disabled) {
+  background: var(--brand-100);
+}
