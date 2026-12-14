@@ -20,7 +20,7 @@ export class Auth {
   constructor(private http: HttpClient) {}
 
   register(email: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}register`, {
+    return this.http.post(`${this.apiUrl}/register`, {
       email,
       password
     });
@@ -28,7 +28,7 @@ export class Auth {
 
   login(email: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
-      `${this.apiUrl}login`,
+      `${this.apiUrl}/login`,
       { email, password }
     ).pipe(
       tap(response => {

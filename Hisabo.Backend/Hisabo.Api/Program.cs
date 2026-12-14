@@ -71,12 +71,17 @@ var defaultOrigins = new[]
     "https://hisabify-psi.vercel.app"
 };
 
-var extraOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
-    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    .Select(o => o.TrimEnd('/'));
+var extraOriginsFromArray = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
+var extraOriginsFromString = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 var allowedOrigins = defaultOrigins
-    .Concat(extraOrigins)
+    .Concat(extraOriginsFromArray)
+    .Concat(extraOriginsFromString)
+    .Select(o => o.TrimEnd('/'))
     .Distinct(StringComparer.OrdinalIgnoreCase)
     .ToArray();
 
