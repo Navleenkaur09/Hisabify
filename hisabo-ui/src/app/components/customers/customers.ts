@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Customer, CustomerService } from '../../services/customer';
@@ -39,6 +39,25 @@ export class Customers implements OnInit {
 
   ngOnInit(): void {
     this.loadCustomers();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.customerToDelete) {
+      this.cancelDelete();
+    } else if (this.showForm) {
+      this.cancelForm();
+    }
+  }
+
+  dismissSuccess(): void {
+    this.successMessage = '';
+    this.cdr.detectChanges();
+  }
+
+  dismissError(): void {
+    this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 
   get filteredCustomers(): Customer[] {

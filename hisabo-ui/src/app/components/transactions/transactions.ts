@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -82,6 +82,27 @@ export class Transactions implements OnInit {
   ngOnInit(): void {
     this.loadTransactions();
     this.loadCustomers();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.transactionIdToDelete !== null) {
+      this.cancelDelete();
+    } else if (this.payingTransaction) {
+      this.closePayModal();
+    } else if (this.showForm) {
+      this.cancelForm();
+    }
+  }
+
+  dismissSuccess(): void {
+    this.successMessage = '';
+    this.cdr.detectChanges();
+  }
+
+  dismissError(): void {
+    this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 
   get filteredTransactions(): Transaction[] {
