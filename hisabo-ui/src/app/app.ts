@@ -57,29 +57,31 @@ export class App implements OnInit {
   }
 
   private loadUserProfile(): void {
-    const email = localStorage.getItem('email');
-    if (email && email.trim()) {
-      this.userEmail = email.trim();
-      const namePart = this.userEmail.split('@')[0] || 'User';
-      const segments = namePart.split(/[._-]+/).filter(Boolean);
+    const storedUsername = (localStorage.getItem('username') || '').trim();
+    const storedEmail = (localStorage.getItem('email') || '').trim();
+    this.userEmail = storedEmail || 'Business Owner';
 
-      if (segments.length > 0) {
-        this.userName = segments
-          .map(s => s.charAt(0).toUpperCase() + s.slice(1))
-          .join(' ');
-      } else {
-        this.userName = namePart;
-      }
-
-      if (segments.length >= 2) {
-        this.userInitials = (segments[0][0] + segments[1][0]).toUpperCase();
-      } else {
-        this.userInitials = namePart.slice(0, 2).toUpperCase();
-      }
+    if (storedUsername && !storedUsername.includes('@')) {
+      this.userName = storedUsername;
     } else {
-      this.userEmail = 'Business Owner';
-      this.userName = 'Business Owner';
-      this.userInitials = 'BO';
+      const source = storedUsername || storedEmail;
+      if (source) {
+        const namePart = source.split('@')[0] || 'User';
+        const segments = namePart.split(/[._-]+/).filter(Boolean);
+        this.userName =
+          segments.length > 0
+            ? segments.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ')
+            : namePart;
+      } else {
+        this.userName = 'Business Owner';
+      }
+    }
+
+    const initialsSource = this.userName.split(/[\s._-]+/).filter(Boolean);
+    if (initialsSource.length >= 2) {
+      this.userInitials = (initialsSource[0][0] + initialsSource[1][0]).toUpperCase();
+    } else {
+      this.userInitials = (this.userName || 'BO').slice(0, 2).toUpperCase();
     }
   }
 

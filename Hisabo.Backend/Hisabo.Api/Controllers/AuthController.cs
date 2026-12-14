@@ -36,10 +36,15 @@ namespace Hisabo.Api.Controllers
                     return BadRequest("Email and password are required.");
                 }
 
+                var email = request.Email.Trim();
+                var username = string.IsNullOrWhiteSpace(request.Username)
+                    ? email
+                    : request.Username.Trim();
+
                 var user = new IdentityUser
                 {
-                    UserName = request.Email.Trim(),
-                    Email = request.Email.Trim()
+                    UserName = username,
+                    Email = email
                 };
 
                 var result = await _userManager.CreateAsync(user, request.Password);
@@ -47,7 +52,11 @@ namespace Hisabo.Api.Controllers
                 if (!result.Succeeded)
                     return BadRequest(result.Errors);
 
-                return Ok(new { message = "Registration successful." });
+                return Ok(new
+                {
+                    message = "Registration successful.",
+                    username = user.UserName
+                });
             }
             catch (Exception ex)
             {
@@ -64,23 +73,29 @@ namespace Hisabo.Api.Controllers
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request.Email) ||
+                var identifier = !string.IsNullOrWhiteSpace(request.Username)
+                    ? request.Username.Trim()
+                    : request.Email.Trim();
+
+                if (string.IsNullOrWhiteSpace(identifier) ||
                     string.IsNullOrWhiteSpace(request.Password))
                 {
-                    return BadRequest("Email and password are required.");
+                    return BadRequest("Username and password are required.");
                 }
 
-                var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+                var user = await _userManager.FindByNameAsync(identifier)
+                    ?? await _userManager.FindByEmailAsync(identifier);
 
                 if (user == null ||
                     !await _userManager.CheckPasswordAsync(user, request.Password))
                 {
-                    return Unauthorized("Invalid email or password.");
+                    return Unauthorized("Invalid username or password.");
                 }
 
                 var claims = new[]
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id),
+                    new Claim(ClaimTypes.Name, user.UserName ?? ""),
                     new Claim(ClaimTypes.Email, user.Email ?? "")
                 };
 
@@ -103,7 +118,8 @@ namespace Hisabo.Api.Controllers
                 return Ok(new
                 {
                     token = new JwtSecurityTokenHandler().WriteToken(token),
-                    email = user.Email
+                    email = user.Email,
+                    username = user.UserName
                 });
             }
             catch (Exception ex)
@@ -119,12 +135,14 @@ namespace Hisabo.Api.Controllers
 
     public class RegisterRequest
     {
+        public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }
 
     public class LoginRequest
     {
+        public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
     }

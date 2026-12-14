@@ -22,7 +22,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // ASP.NET Core Identity
 builder.Services
-    .AddIdentityCore<IdentityUser>()
+    .AddIdentityCore<IdentityUser>(options =>
+    {
+        options.User.AllowedUserNameCharacters =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ ";
+        options.User.RequireUniqueEmail = true;
+    })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager();
 

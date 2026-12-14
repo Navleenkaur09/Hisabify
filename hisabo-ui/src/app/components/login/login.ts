@@ -14,7 +14,7 @@ import { extractApiError } from '../../utils/ledger';
 })
 export class Login {
 
-  email = '';
+  username = '';
   password = '';
   errorMessage = '';
   loading = false;
@@ -32,14 +32,15 @@ export class Login {
   login(): void {
     this.errorMessage = '';
 
-    if (!this.email || !this.password) {
-      this.errorMessage = 'Please enter email and password.';
+    const username = this.username.trim();
+    if (!username || !this.password) {
+      this.errorMessage = 'Please enter username and password.';
       return;
     }
 
     this.loading = true;
 
-    this.auth.login(this.email, this.password).subscribe({
+    this.auth.login(username, this.password).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigate(['/']);
@@ -54,7 +55,7 @@ export class Login {
             'Server error while signing in. Please verify backend database configuration.'
           );
         } else {
-          this.errorMessage = extractApiError(error, 'Invalid email or password.');
+          this.errorMessage = extractApiError(error, 'Invalid username or password.');
         }
       }
     });

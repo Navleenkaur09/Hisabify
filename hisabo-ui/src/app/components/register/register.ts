@@ -14,6 +14,7 @@ import { extractApiError } from '../../utils/ledger';
 })
 export class Register {
 
+  username: string = '';
   email: string = '';
   password: string = '';
   confirmPassword: string = '';
@@ -63,7 +64,10 @@ export class Register {
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (!this.email || !this.password || !this.confirmPassword) {
+    const username = this.username.trim();
+    const email = this.email.trim();
+
+    if (!username || !email || !this.password || !this.confirmPassword) {
       this.errorMessage = 'Please fill in all fields.';
       return;
     }
@@ -81,7 +85,7 @@ export class Register {
 
     this.loading = true;
 
-    this.auth.register(this.email, this.password).subscribe({
+    this.auth.register(username, email, this.password).subscribe({
       next: () => {
         this.loading = false;
         this.successMessage = 'Registration successful! Redirecting to login...';

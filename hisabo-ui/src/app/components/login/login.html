@@ -91,20 +91,20 @@
 
       <form (ngSubmit)="login()">
         <div class="form-field">
-          <label for="login-email">Email Address</label>
+          <label for="login-username">Username</label>
           <div class="input-icon-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              <circle cx="12" cy="8" r="5"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
             </svg>
             <input
-              id="login-email"
+              id="login-username"
               class="form-control"
-              type="email"
-              name="email"
-              [(ngModel)]="email"
-              placeholder="owner@business.com"
-              autocomplete="email"
+              type="text"
+              name="username"
+              [(ngModel)]="username"
+              placeholder="Enter your username"
+              autocomplete="username"
               required>
           </div>
         </div>

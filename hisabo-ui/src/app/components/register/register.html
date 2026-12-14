@@ -100,6 +100,25 @@
 
       <form (ngSubmit)="register()">
         <div class="form-field">
+          <label for="register-username">Username</label>
+          <div class="input-icon-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="5"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <input
+              id="register-username"
+              class="form-control"
+              type="text"
+              name="username"
+              [(ngModel)]="username"
+              placeholder="Choose a username"
+              autocomplete="username"
+              required>
+          </div>
+        </div>
+
+        <div class="form-field">
           <label for="register-email">Email Address</label>
           <div class="input-icon-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
