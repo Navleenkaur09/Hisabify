@@ -2,7 +2,7 @@
 
 Hisabify is a full-stack digital Khata management application designed to help small businesses manage customer records, track credit and payment transactions, monitor outstanding balances, and generate AI-powered business insights.
 
-It combines a modern Angular frontend with an ASP.NET Core Web API backend, SQL Server database, JWT authentication, and Google Gemini AI integration.
+It combines a modern Angular frontend with an ASP.NET Core Web API backend, SQL Server database, JWT authentication, Google Gemini AI integration, and Docker containerization.
 
 ## 🚀 Key Features
 
@@ -16,6 +16,7 @@ It combines a modern Angular frontend with an ASP.NET Core Web API backend, SQL 
 - 📈 **All-Customer AI Analysis:** Analyze customer data collectively.
 - 🔒 **Data Isolation:** Each user can access only their own customers and transactions.
 - 📱 **Responsive UI:** Access the application through desktop and mobile screens.
+- 🐳 **Docker Support:** Run the frontend and backend using Docker containers and Docker Compose.
 
 ## 🛠️ Technology Stack
 
@@ -27,6 +28,8 @@ It combines a modern Angular frontend with an ASP.NET Core Web API backend, SQL 
 | ORM | Entity Framework Core |
 | Authentication | ASP.NET Core Identity, JWT |
 | AI Integration | Google Gemini API |
+| Containerization | Docker, Docker Compose |
+| Web Server | Nginx |
 | API Testing | Postman |
 | Version Control | Git and GitHub |
 
@@ -42,6 +45,8 @@ Hisabify/
 │       ├── Services/
 │       ├── data/
 │       ├── Migrations/
+│       ├── Dockerfile
+│       ├── .dockerignore
 │       ├── Program.cs
 │       └── appsettings.json
 │
@@ -52,13 +57,18 @@ Hisabify/
 │   │       ├── services/
 │   │       ├── guards/
 │   │       └── interceptors/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── nginx.conf
 │   ├── package.json
 │   └── angular.json
 │
-└── README.md
+├── docker-compose.yml
+├── .gitignore
+└── Readme.md
 ```
 
-## ⚙️ Getting Started
+## ⚙️ Getting Started – Local Development
 
 ### Prerequisites
 
@@ -142,6 +152,99 @@ Frontend URL:
 
 `http://localhost:4200`
 
+## 🐳 Running with Docker
+
+Hisabify also supports containerized execution using Docker and Docker Compose.
+
+### Prerequisites
+
+- Docker Desktop installed and running.
+- SQL Server configured and accessible from Docker.
+- Git installed.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Navleenkaur09/Hisabify.git
+cd Hisabify
+```
+
+### 2. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Add the following variables:
+
+```env
+DB_PASSWORD=YOUR_SQL_PASSWORD
+Jwt__Key=YOUR_JWT_SECRET
+Gemini__ApiKey=YOUR_GEMINI_API_KEY
+```
+
+Replace the placeholder values with your own credentials.
+
+**Important:** Never upload your `.env` file or private credentials to GitHub.
+
+### 3. Configure SQL Server
+
+The current Docker configuration connects the backend container to SQL Server running on the host machine.
+
+For this setup:
+
+- Enable SQL Server Mixed Mode Authentication.
+- Enable TCP/IP connectivity.
+- Configure SQL Server to listen on port `1433`.
+- Create a SQL login with appropriate access to the `HisaboDB` database.
+
+### 4. Build and Start the Containers
+
+From the project root directory, run:
+
+```bash
+docker compose up -d --build
+```
+
+This command builds the frontend and backend Docker images and starts both containers.
+
+### 5. Access the Application
+
+| Component | URL |
+|---|---|
+| Frontend | http://localhost:4200 |
+| Backend | http://localhost:5162 |
+
+### 6. Docker Management Commands
+
+Check running containers:
+
+```bash
+docker compose ps
+```
+
+View backend logs:
+
+```bash
+docker compose logs backend
+```
+
+View frontend logs:
+
+```bash
+docker compose logs frontend
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+Rebuild and restart the application:
+
+```bash
+docker compose up -d --build
+```
+
 ## 🤖 AI Integration
 
 Hisabify integrates Google Gemini AI to provide business-related insights.
@@ -158,7 +261,9 @@ The application offers three AI analysis modules:
 - Password hashing through ASP.NET Core Identity.
 - Protected API endpoints.
 - User-specific data filtering.
-- API keys and JWT secrets stored using .NET User Secrets.
+- API keys and JWT secrets stored using .NET User Secrets during local development.
+- Docker environment variables used for container configuration.
+- Sensitive configuration files excluded from version control.
 
 **Important:** Never upload API keys, passwords, JWT secrets, or other sensitive credentials to GitHub.
 
@@ -173,4 +278,6 @@ The application offers three AI analysis modules:
 ## 👨‍💻 Author
 
 **Navleen Kaur**
+
+GitHub Repository: [Hisabify](https://github.com/Navleenkaur09/Hisabify)
 
