@@ -1,4 +1,3 @@
-
 using Hisabo.Api.Services;
 using Hisabo.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -65,12 +64,27 @@ builder.Services
         };
     });
 
-// Angular CORS
+// Angular CORS (local + Vercel + optional Cors:AllowedOrigins)
+var defaultOrigins = new[]
+{
+    "http://localhost:4200",
+    "https://hisabify-psi.vercel.app"
+};
+
+var extraOrigins = (builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(o => o.TrimEnd('/'));
+
+var allowedOrigins = defaultOrigins
+    .Concat(extraOrigins)
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -81,11 +95,27 @@ builder.Services.AddHttpClient<GeminiService>();
 
 var app = builder.Build();
 
+// Apply pending EF Core migrations automatically on startup
+using (var scope = app.Services.CreateScope())
+{
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "An error occurred while applying database migrations.");
+    }
+}
+
 app.UseCors("AllowAngular");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/", () => Results.Ok(new { status = "Hisabify API is running" }));
 app.MapControllers();
 
 app.Run();

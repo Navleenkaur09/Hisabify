@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MarkdownComponent } from 'ngx-markdown';
+import { environment } from '../../environments/environment';
 
 export interface AIInsights {
   totalCustomers: number;
@@ -18,7 +19,7 @@ export interface AIInsights {
 })
 export class AIInsightsService {
 
-  private apiUrl = 'http://localhost:5162/api/AIInsights';
+  private apiUrl = `${environment.apiUrl}/AIInsights`;
 
   constructor(private http: HttpClient) {}
 
