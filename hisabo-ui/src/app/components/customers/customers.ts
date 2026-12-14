@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Customer, CustomerService } from '../../services/customer';
+import { extractApiError } from '../../utils/ledger';
 
 @Component({
   selector: 'app-customers',
@@ -70,7 +71,7 @@ export class Customers implements OnInit {
       },
       error: (error: any) => {
         console.error(error);
-        this.errorMessage = 'Unable to load customers.';
+        this.errorMessage = extractApiError(error, 'Unable to load customers.');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -83,20 +84,24 @@ export class Customers implements OnInit {
     this.showForm = true;
     this.successMessage = '';
     this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 
   cancelForm(): void {
     this.showForm = false;
     this.editingCustomerId = null;
     this.resetForm();
+    this.cdr.detectChanges();
   }
 
   addCustomer(): void {
-    if (
-      !this.newCustomer.name.trim() ||
-      !this.newCustomer.phone.trim()
-    ) {
+    const name = (this.newCustomer.name || '').trim();
+    const phone = (this.newCustomer.phone || '').trim();
+    const address = (this.newCustomer.address || '').trim();
+
+    if (!name || !phone) {
       this.errorMessage = 'Name and phone number are required.';
+      this.cdr.detectChanges();
       return;
     }
 
@@ -104,7 +109,7 @@ export class Customers implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.customerService.addCustomer(this.newCustomer).subscribe({
+    this.customerService.addCustomer({ name, phone, address }).subscribe({
       next: () => {
         this.saving = false;
         this.showForm = false;
@@ -114,9 +119,9 @@ export class Customers implements OnInit {
         this.loadCustomers();
       },
       error: (error) => {
-        console.error('Error:', error);
+        console.error('Error adding customer:', error);
         this.saving = false;
-        this.errorMessage = 'Unable to add customer.';
+        this.errorMessage = extractApiError(error, 'Unable to add customer.');
         this.cdr.detectChanges();
       }
     });
@@ -127,7 +132,7 @@ export class Customers implements OnInit {
     this.newCustomer = {
       name: customer.name,
       phone: customer.phone,
-      address: customer.address
+      address: customer.address || ''
     };
 
     this.showForm = true;
@@ -137,11 +142,13 @@ export class Customers implements OnInit {
   }
 
   updateCustomer(): void {
-    if (
-      !this.newCustomer.name.trim() ||
-      !this.newCustomer.phone.trim()
-    ) {
+    const name = (this.newCustomer.name || '').trim();
+    const phone = (this.newCustomer.phone || '').trim();
+    const address = (this.newCustomer.address || '').trim();
+
+    if (!name || !phone) {
       this.errorMessage = 'Name and phone number are required.';
+      this.cdr.detectChanges();
       return;
     }
 
@@ -152,7 +159,7 @@ export class Customers implements OnInit {
 
     this.customerService.updateCustomer(
       this.editingCustomerId,
-      this.newCustomer
+      { name, phone, address }
     ).subscribe({
       next: () => {
         this.saving = false;
@@ -166,7 +173,7 @@ export class Customers implements OnInit {
       error: (error) => {
         console.error(error);
         this.saving = false;
-        this.errorMessage = 'Unable to update customer.';
+        this.errorMessage = extractApiError(error, 'Unable to update customer.');
         this.cdr.detectChanges();
       }
     });
@@ -176,10 +183,12 @@ export class Customers implements OnInit {
     this.customerToDelete = customer;
     this.errorMessage = '';
     this.successMessage = '';
+    this.cdr.detectChanges();
   }
 
   cancelDelete(): void {
     this.customerToDelete = null;
+    this.cdr.detectChanges();
   }
 
   executeDelete(): void {
@@ -200,7 +209,7 @@ export class Customers implements OnInit {
         console.error('Error deleting customer:', error);
         this.deleting = false;
         this.customerToDelete = null;
-        this.errorMessage = 'Unable to delete customer.';
+        this.errorMessage = extractApiError(error, 'Unable to delete customer.');
         this.cdr.detectChanges();
       }
     });

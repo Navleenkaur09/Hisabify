@@ -65,6 +65,9 @@ namespace Hisabo.Api.Controllers
             }
 
             customer.CustomerId = 0;
+            customer.Name = customer.Name.Trim();
+            customer.Phone = customer.Phone.Trim();
+            customer.Address = (customer.Address ?? string.Empty).Trim();
             customer.UserId = GetUserId();
 
             _context.Customers.Add(customer);
@@ -93,9 +96,9 @@ namespace Hisabo.Api.Controllers
                 return BadRequest("Name and Phone are required.");
             }
 
-            customer.Name = updatedCustomer.Name;
-            customer.Phone = updatedCustomer.Phone;
-            customer.Address = updatedCustomer.Address;
+            customer.Name = updatedCustomer.Name.Trim();
+            customer.Phone = updatedCustomer.Phone.Trim();
+            customer.Address = (updatedCustomer.Address ?? string.Empty).Trim();
 
             await _context.SaveChangesAsync();
 

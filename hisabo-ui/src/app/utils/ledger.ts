@@ -57,8 +57,20 @@ export function extractApiError(error: any, fallback: string): string {
   if (typeof error.error === 'string' && error.error.trim()) {
     return error.error;
   }
+  if (error.error?.errors && typeof error.error.errors === 'object') {
+    const messages = Object.values(error.error.errors).flat().filter(Boolean);
+    if (messages.length > 0) {
+      return messages.join(' ');
+    }
+  }
   if (error.error?.message) {
     return error.error.message;
+  }
+  if (error.status === 401) {
+    return 'Your session has expired. Please sign in again.';
+  }
+  if (error.status === 0) {
+    return 'Unable to reach the server. Please check your connection.';
   }
   return fallback;
 }
