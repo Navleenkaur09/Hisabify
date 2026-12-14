@@ -24,6 +24,7 @@ export class App implements OnInit {
   showLayout = true;
   menuOpen = false;
   userEmail = 'Business Owner';
+  userName = 'Business Owner';
   userInitials = 'BO';
 
   constructor(
@@ -58,9 +59,18 @@ export class App implements OnInit {
   private loadUserProfile(): void {
     const email = localStorage.getItem('email');
     if (email && email.trim()) {
-      this.userEmail = email;
-      const namePart = email.split('@')[0] || 'U';
+      this.userEmail = email.trim();
+      const namePart = this.userEmail.split('@')[0] || 'User';
       const segments = namePart.split(/[._-]+/).filter(Boolean);
+
+      if (segments.length > 0) {
+        this.userName = segments
+          .map(s => s.charAt(0).toUpperCase() + s.slice(1))
+          .join(' ');
+      } else {
+        this.userName = namePart;
+      }
+
       if (segments.length >= 2) {
         this.userInitials = (segments[0][0] + segments[1][0]).toUpperCase();
       } else {
@@ -68,6 +78,7 @@ export class App implements OnInit {
       }
     } else {
       this.userEmail = 'Business Owner';
+      this.userName = 'Business Owner';
       this.userInitials = 'BO';
     }
   }
