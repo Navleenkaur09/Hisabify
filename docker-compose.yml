@@ -1,0 +1,26 @@
+
+services:
+  backend:
+    build:
+      context: ./Hisabo.Backend/Hisabo.Api
+      dockerfile: Dockerfile
+    container_name: hisabify-backend
+    ports:
+      - "5162:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1433;Database=HisaboDB;User Id=hisabify_app;Password=${DB_PASSWORD};Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Jwt__Key: ${Jwt__Key}
+      Gemini__ApiKey: ${Gemini__ApiKey}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./hisabo-ui
+      dockerfile: Dockerfile
+    container_name: hisabify-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
