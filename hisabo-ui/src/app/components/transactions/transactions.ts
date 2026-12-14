@@ -149,7 +149,7 @@ export class Transactions implements OnInit {
       },
       error: (error) => {
         console.error('Error loading customers:', error);
-        this.errorMessage = 'Unable to load customers.';
+        this.errorMessage = extractApiError(error, 'Unable to load customers.');
         this.cdr.detectChanges();
       }
     });
@@ -168,7 +168,7 @@ export class Transactions implements OnInit {
       },
       error: (error) => {
         console.error('Error loading transactions:', error);
-        this.errorMessage = 'Unable to load transactions.';
+        this.errorMessage = extractApiError(error, 'Unable to load transactions.');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -194,12 +194,13 @@ export class Transactions implements OnInit {
     this.resetForm();
 
     if (this.selectedCustomerId > 0) {
-      this.newTransaction.customerId = this.selectedCustomerId;
+      this.newTransaction.customerId = Number(this.selectedCustomerId);
     }
 
     this.showForm = true;
     this.errorMessage = '';
     this.successMessage = '';
+    this.cdr.detectChanges();
   }
 
   editTransaction(transaction: Transaction): void {
@@ -239,19 +240,23 @@ export class Transactions implements OnInit {
     this.payAmount = 0;
     this.payNote = '';
     this.payError = '';
+    this.cdr.detectChanges();
   }
 
   submitUdharPayment(): void {
     if (!this.payingTransaction?.transactionId) return;
 
     const remaining = this.getRemainingUdhar(this.payingTransaction);
-    if (!Number.isFinite(this.payAmount) || this.payAmount <= 0) {
+    const amount = Number(this.payAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
       this.payError = 'Please enter a valid payment amount greater than 0.';
+      this.cdr.detectChanges();
       return;
     }
 
-    if (this.payAmount > remaining + 0.001) {
+    if (amount > remaining + 0.001) {
       this.payError = `Payment cannot exceed remaining udhar of ₹${remaining.toFixed(2)}.`;
+      this.cdr.detectChanges();
       return;
     }
 
@@ -259,7 +264,7 @@ export class Transactions implements OnInit {
     this.payError = '';
 
     this.transactionService
-      .payUdhar(this.payingTransaction.transactionId, this.payAmount, this.payNote)
+      .payUdhar(this.payingTransaction.transactionId, amount, (this.payNote || '').trim())
       .subscribe({
         next: () => {
           const customerName = this.getCustomerName(this.payingTransaction!.customerId);
@@ -283,15 +288,29 @@ export class Transactions implements OnInit {
   }
 
   addTransaction(): void {
+    const customerId = Number(this.newTransaction.customerId);
+    const itemName = (this.newTransaction.itemName || '').trim();
+    const amount = Number(this.newTransaction.amount);
+    const type = (this.newTransaction.type || 'Credit').trim();
+
     if (
-      this.newTransaction.customerId <= 0 ||
-      !this.newTransaction.itemName.trim() ||
-      this.newTransaction.amount <= 0 ||
-      !Number.isFinite(this.newTransaction.amount)
+      !Number.isFinite(customerId) ||
+      customerId <= 0 ||
+      !itemName ||
+      !Number.isFinite(amount) ||
+      amount <= 0
     ) {
-      this.errorMessage = 'Please enter all valid transaction details.';
+      this.errorMessage = 'Please select a customer and enter a valid item and amount.';
+      this.cdr.detectChanges();
       return;
     }
+
+    const payload: Transaction = {
+      customerId,
+      itemName,
+      amount,
+      type
+    };
 
     this.saving = true;
     this.errorMessage = '';
@@ -302,9 +321,9 @@ export class Transactions implements OnInit {
     const request = isEditing
       ? this.transactionService.updateTransaction(
           this.editingTransactionId!,
-          this.newTransaction
+          payload
         )
-      : this.transactionService.addTransaction(this.newTransaction);
+      : this.transactionService.addTransaction(payload);
 
     request.subscribe({
       next: () => {
@@ -345,10 +364,12 @@ export class Transactions implements OnInit {
     this.transactionIdToDelete = id;
     this.errorMessage = '';
     this.successMessage = '';
+    this.cdr.detectChanges();
   }
 
   cancelDelete(): void {
     this.transactionIdToDelete = null;
+    this.cdr.detectChanges();
   }
 
   executeDelete(): void {
@@ -410,7 +431,7 @@ export class Transactions implements OnInit {
         },
         error: (error) => {
           console.error('Error loading customer transactions:', error);
-          this.errorMessage = 'Unable to load customer transactions.';
+          this.errorMessage = extractApiError(error, 'Unable to load customer transactions.');
           this.cdr.detectChanges();
         }
       });
@@ -420,6 +441,7 @@ export class Transactions implements OnInit {
     this.showForm = false;
     this.editingTransactionRef = null;
     this.resetForm();
+    this.cdr.detectChanges();
   }
 
   resetForm(): void {
