@@ -1,137 +1,267 @@
+<div class="page-container">
 
-
-<div class="customers-page">
-
+  <!-- Header -->
   <div class="page-header">
-    <div>
+    <div class="page-title-group">
+      <span class="page-eyebrow">Directory</span>
       <h1>Customers</h1>
-      <p>Manage your business customers and their details.</p>
+      <p>Manage customer contact details and khata profiles.</p>
     </div>
 
-    <button class="add-button" (click)="openAddForm()">
-      + Add Customer
-    </button>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openAddForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Customer
+      </button>
+    </div>
   </div>
 
-  <!-- Success and error messages -->
-  <p class="success-message" *ngIf="successMessage">
-    {{ successMessage }}
-  </p>
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <div class="alert-content">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ successMessage }}</span>
+    </div>
+    <button type="button" class="modal-close" (click)="successMessage = ''" aria-label="Dismiss">&times;</button>
+  </div>
 
-  <p class="error-message" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
+  <div class="alert alert-error" *ngIf="errorMessage && !showForm">
+    <div class="alert-content">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="modal-close" (click)="errorMessage = ''" aria-label="Dismiss">&times;</button>
+  </div>
 
-  <!-- Add Customer Form -->
-  <div class="form-card" *ngIf="showForm">
+  <!-- KPI Row -->
+  <div class="kpi-grid customers-kpi">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Registered Customers</span>
+        <div class="kpi-icon emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+      <h2 class="kpi-value">{{ customers.length }}</h2>
+      <span class="kpi-meta">{{ filteredCustomers.length }} shown in directory</span>
+    </div>
+  </div>
 
-    <h2>{{ editingCustomerId ? 'Edit Customer' : 'Add New Customer' }}</h2>
+  <!-- Customer Table Card -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <div class="table-card-title">
+        <h2>Customer Directory</h2>
+        <p>Search and maintain your customer records</p>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Search by name, phone, address..."
+            aria-label="Search customers" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div class="skeleton-rows" *ngIf="loading">
+      <div class="skeleton-row" *ngFor="let i of [1, 2, 3, 4]">
+        <div class="skeleton" style="height: 16px; width: 22%;"></div>
+        <div class="skeleton" style="height: 16px; width: 24%;"></div>
+        <div class="skeleton" style="height: 16px; width: 28%;"></div>
+        <div class="skeleton" style="height: 16px; width: 14%;"></div>
+      </div>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let customer of filteredCustomers">
+            <td>
+              <div class="entity-cell">
+                <span class="avatar-badge">{{ getInitials(customer.name) }}</span>
+                <div>
+                  <span class="entity-name">{{ customer.name }}</span>
+                  <span class="entity-sub">ID #{{ customer.customerId }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="phone-pill">{{ customer.phone }}</span>
+            </td>
+            <td>
+              <span [class.muted-text]="!customer.address">
+                {{ customer.address || 'No address added' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-icon-edit"
+                  (click)="editCustomer(customer)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                  </svg>
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-icon-delete"
+                  (click)="confirmDelete(customer)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredCustomers.length === 0">
+            <td colspan="4">
+              <div class="empty-state">
+                <h3>{{ searchTerm ? 'No matching customers' : 'No customers yet' }}</h3>
+                <p>
+                  {{ searchTerm
+                    ? 'Try adjusting your search query.'
+                    : 'Add your first customer to start tracking their credit and payments.' }}
+                </p>
+                <button
+                  *ngIf="!searchTerm"
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="openAddForm()">
+                  + Add Customer
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add / Edit Customer Modal -->
+<div class="modal-backdrop" *ngIf="showForm" (click)="cancelForm()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingCustomerId ? 'Edit Customer' : 'Add New Customer' }}</h2>
+      <button type="button" class="modal-close" (click)="cancelForm()" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
 
     <form (ngSubmit)="editingCustomerId ? updateCustomer() : addCustomer()">
+      <div class="modal-body">
+        <div class="alert alert-error" *ngIf="errorMessage">
+          <div class="alert-content">
+            <span>{{ errorMessage }}</span>
+          </div>
+        </div>
 
-      <div class="form-group">
-        <label>Customer Name *</label>
-        <input
-          type="text"
-          name="name"
-          [(ngModel)]="newCustomer.name"
-          placeholder="Enter customer name"
-          required
-        />
+        <div class="form-field">
+          <label for="customer-name">Customer Name *</label>
+          <input
+            id="customer-name"
+            class="form-control"
+            type="text"
+            name="name"
+            [(ngModel)]="newCustomer.name"
+            placeholder="e.g. Rajesh Sharma"
+            required />
+        </div>
+
+        <div class="form-field">
+          <label for="customer-phone">Phone Number *</label>
+          <input
+            id="customer-phone"
+            class="form-control"
+            type="tel"
+            name="phone"
+            [(ngModel)]="newCustomer.phone"
+            placeholder="e.g. +91 98765 43210"
+            required />
+        </div>
+
+        <div class="form-field" style="margin-bottom: 0;">
+          <label for="customer-address">Address</label>
+          <input
+            id="customer-address"
+            class="form-control"
+            type="text"
+            name="address"
+            [(ngModel)]="newCustomer.address"
+            placeholder="Shop or residential address (optional)" />
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>Phone Number *</label>
-        <input
-          type="tel"
-          name="phone"
-          [(ngModel)]="newCustomer.phone"
-          placeholder="Enter phone number"
-          required
-        />
-      </div>
-
-      <div class="form-group">
-        <label>Address</label>
-        <input
-          type="text"
-          name="address"
-          [(ngModel)]="newCustomer.address"
-          placeholder="Enter address"
-        />
-      </div>
-
-      <div class="form-actions">
-        <button
-          type="button"
-          class="cancel-button"
-          (click)="cancelForm()">
-          Cancel
-        </button>
-
-        <button
-          type="submit"
-          class="save-button"
-          [disabled]="saving">
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
           {{ saving ? 'Saving...' : (editingCustomerId ? 'Update Customer' : 'Save Customer') }}
         </button>
       </div>
-
     </form>
-
   </div>
+</div>
 
-  <!-- Customer Summary -->
-  <div class="customer-summary">
-    <h3>Total Customers</h3>
-    <h2>{{ customers.length }}</h2>
+<!-- Delete Confirmation Modal -->
+<div class="modal-backdrop" *ngIf="customerToDelete" (click)="cancelDelete()">
+  <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Delete Customer</h2>
+      <button type="button" class="modal-close" (click)="cancelDelete()" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin: 0; color: var(--text-secondary);">
+        Are you sure you want to remove <strong>{{ customerToDelete.name }}</strong>? This action cannot be undone.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting" (click)="executeDelete()">
+        {{ deleting ? 'Deleting...' : 'Delete Customer' }}
+      </button>
+    </div>
   </div>
-
-  <!-- Customer Table -->
-  <div class="customer-table">
-
-    <h2>Customer List</h2>
-
-    <p *ngIf="loading">Loading customers...</p>
-
-    <table *ngIf="!loading">
-      <thead>
-        <tr>
-          <th>Customer ID</th>
-          <th>Name</th>
-          <th>Phone</th>
-          <th>Address</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let customer of customers">
-          <td>{{ customer.customerId }}</td>
-          <td>{{ customer.name }}</td>
-          <td>{{ customer.phone }}</td>
-          <td>{{ customer.address }}</td>
-          <td>
-  <button
-    type="button"
-    (click)="editCustomer(customer)">
-    Edit
-  </button>
-
-  <button
-    type="button"
-    (click)="deleteCustomer(customer)">
-    Delete
-  </button>
-</td>
-        </tr>
-
-        <tr *ngIf="customers.length === 0">
-          <td colspan="4">No customers found.</td>
-        </tr>
-      </tbody>
-    </table>
-
-  </div>
-
 </div>

@@ -1,112 +1,226 @@
+<div class="page-container">
 
-
-<div class="dashboard">
-
-  <!-- Welcome section -->
-  <div class="welcome">
-    <div>
-      <h1>Good evening!</h1>
-      <p>Here's what's happening with your business today.</p>
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-title-group">
+      <span class="page-eyebrow">Overview</span>
+      <h1>{{ greeting }}!</h1>
+      <p>Here is a live snapshot of your business ledger and customer balances.</p>
     </div>
 
-    <button class="add-button" routerLink="/customers">
-      + Add Customer
-    </button>
+    <div class="page-actions">
+      <a class="btn btn-secondary" routerLink="/transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 3v18"></path>
+          <path d="m10 18-3 3-3-3"></path>
+          <path d="M7 21V3"></path>
+          <path d="m20 6-3-3-3 3"></path>
+        </svg>
+        Record Transaction
+      </a>
+
+      <a class="btn btn-primary" routerLink="/customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Customer
+      </a>
+    </div>
   </div>
 
-  <p *ngIf="loading">Loading dashboard data...</p>
+  <!-- Error Alert -->
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <div class="alert-content">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+    <button type="button" class="btn btn-sm btn-secondary" (click)="loadDashboardData()">Retry</button>
+  </div>
 
-  <p class="error-message" *ngIf="errorMessage">
-    {{ errorMessage }}
-  </p>
+  <!-- Loading Skeletons -->
+  <div class="kpi-grid" *ngIf="loading">
+    <div class="kpi-card" *ngFor="let i of [1, 2, 3, 4]">
+      <div class="skeleton" style="height: 16px; width: 55%;"></div>
+      <div class="skeleton" style="height: 30px; width: 70%;"></div>
+      <div class="skeleton" style="height: 12px; width: 45%;"></div>
+    </div>
+  </div>
 
-  <!-- Summary cards -->
-  <div class="stats" *ngIf="!loading">
+  <!-- Summary KPI Cards -->
+  <div class="kpi-grid" *ngIf="!loading">
 
-    <div class="stat-card">
-      <div class="stat-icon customers">👥</div>
-      <p>Total Customers</p>
-      <h2>{{ totalCustomers }}</h2>
-      <span>Registered customers</span>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Total Customers</span>
+        <div class="kpi-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+      <h2 class="kpi-value">{{ totalCustomers }}</h2>
+      <span class="kpi-meta">Active accounts in your khata</span>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon credit">📈</div>
-      <p>Total Credit</p>
-      <h2>₹{{ totalCredit }}</h2>
-      <span>Amount given on credit</span>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Total Credit Given</span>
+        <div class="kpi-icon amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </div>
+      </div>
+      <h2 class="kpi-value">₹{{ totalCredit | number:'1.2-2' }}</h2>
+      <span class="kpi-meta">Total credit extended</span>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon payment">💰</div>
-      <p>Total Payments</p>
-      <h2>₹{{ totalPayments }}</h2>
-      <span>Payments received</span>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Payments Received</span>
+        <div class="kpi-icon emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="17" y1="7" x2="7" y2="17"></line>
+            <polyline points="17 17 7 17 7 7"></polyline>
+          </svg>
+        </div>
+      </div>
+      <h2 class="kpi-value positive">₹{{ totalPayments | number:'1.2-2' }}</h2>
+      <span class="kpi-meta">{{ collectionRate }}% of credit collected</span>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-icon balance">📊</div>
-      <p>Outstanding Balance</p>
-      <h2>₹{{ outstandingBalance }}</h2>
-      <span>Amount yet to be received</span>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Outstanding Balance</span>
+        <div class="kpi-icon indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+          </svg>
+        </div>
+      </div>
+      <h2 class="kpi-value" [class.negative]="outstandingBalance < 0">
+        ₹{{ outstandingBalance | number:'1.2-2' }}
+      </h2>
+      <span class="kpi-meta">Net receivables pending</span>
     </div>
 
   </div>
 
-  <!-- Recent transactions -->
-  <div class="transactions-section">
+  <!-- Health & AI Banner Strip -->
+  <div class="overview-strip" *ngIf="!loading">
+    <div class="card health-card">
+      <div class="health-header">
+        <div>
+          <h3>Collection Progress</h3>
+          <p>Ratio of payments recovered against total credit issued</p>
+        </div>
+        <span class="health-percent tabular-nums">{{ collectionRate }}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="collectionRate"></div>
+      </div>
+      <div class="health-legend">
+        <span>Recovered: <strong>₹{{ totalPayments | number:'1.2-2' }}</strong></span>
+        <span>Pending: <strong>₹{{ (outstandingBalance > 0 ? outstandingBalance : 0) | number:'1.2-2' }}</strong></span>
+      </div>
+    </div>
 
-    <div class="section-heading">
-      <div>
+    <div class="ai-promo-card">
+      <div class="ai-promo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+        </svg>
+        Gemini AI Insights
+      </div>
+      <h3>Spot payment risks &amp; cashflow trends</h3>
+      <p>Let Hisabify AI summarize customer repayment behaviour and suggest next steps.</p>
+      <a class="ai-promo-btn" routerLink="/ai-insights">
+        Open AI Insights
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Transactions -->
+  <div class="table-card" *ngIf="!loading">
+    <div class="table-card-header">
+      <div class="table-card-title">
         <h2>Recent Transactions</h2>
-        <p>Latest activity from your customers</p>
+        <p>Latest credit and payment entries across your customers</p>
       </div>
 
-      <button class="view-button" routerLink="/transactions">
-        View All
-      </button>
+      <a class="btn btn-secondary btn-sm" routerLink="/transactions">
+        View All Transactions
+      </a>
     </div>
 
-    <div class="table-container">
-
-      <table>
+    <div class="table-responsive">
+      <table class="data-table">
         <thead>
           <tr>
-            <th>Customer ID</th>
+            <th>Customer</th>
             <th>Description</th>
             <th>Date</th>
             <th>Type</th>
-            <th>Amount</th>
+            <th class="text-right">Amount</th>
           </tr>
         </thead>
 
         <tbody>
-
           <tr *ngFor="let transaction of recentTransactions">
-            <td>{{ transaction.customerId }}</td>
+            <td>
+              <div class="entity-cell">
+                <span class="avatar-badge">{{ getInitials(getCustomerName(transaction.customerId)) }}</span>
+                <div>
+                  <span class="entity-name">{{ getCustomerName(transaction.customerId) }}</span>
+                  <span class="entity-sub">ID #{{ transaction.customerId }}</span>
+                </div>
+              </div>
+            </td>
             <td>{{ transaction.itemName }}</td>
             <td>{{ transaction.transactionDate | date:'dd MMM yyyy' }}</td>
-
             <td>
               <span
-                [class.credit-label]="transaction.type.toLowerCase() === 'credit'"
-                [class.payment-label]="transaction.type.toLowerCase() === 'payment'">
+                class="badge"
+                [class.badge-credit]="transaction.type.toLowerCase() === 'credit'"
+                [class.badge-payment]="transaction.type.toLowerCase() === 'payment'">
                 {{ transaction.type }}
               </span>
             </td>
-
-            <td class="amount">₹{{ transaction.amount }}</td>
+            <td
+              class="text-right amount-cell"
+              [class.credit]="transaction.type.toLowerCase() === 'credit'"
+              [class.payment]="transaction.type.toLowerCase() === 'payment'">
+              {{ transaction.type.toLowerCase() === 'payment' ? '+' : '' }}₹{{ transaction.amount | number:'1.2-2' }}
+            </td>
           </tr>
 
           <tr *ngIf="recentTransactions.length === 0">
-            <td colspan="5">No transactions available.</td>
+            <td colspan="5">
+              <div class="empty-state">
+                <h3>No transactions recorded yet</h3>
+                <p>Add your first credit or payment entry to see activity here.</p>
+                <a class="btn btn-primary btn-sm" routerLink="/transactions">Add Transaction</a>
+              </div>
+            </td>
           </tr>
-
         </tbody>
       </table>
-
     </div>
-
   </div>
 
 </div>

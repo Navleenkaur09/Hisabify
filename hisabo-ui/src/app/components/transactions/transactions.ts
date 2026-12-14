@@ -1,6 +1,3 @@
-
-
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,6 +22,7 @@ export class Transactions implements OnInit {
 
   transactions: Transaction[] = [];
   customers: Customer[] = [];
+  private customerMap = new Map<number, string>();
 
   loading = true;
   saving = false;
@@ -34,6 +32,12 @@ export class Transactions implements OnInit {
 
   showForm = false;
   editingTransactionId: number | null = null;
+
+  transactionIdToDelete: number | null = null;
+  deleting = false;
+
+  searchTerm = '';
+  typeFilter: 'All' | 'Credit' | 'Payment' = 'All';
 
   totalCredit = 0;
   totalPayments = 0;
@@ -65,10 +69,48 @@ export class Transactions implements OnInit {
     this.loadCustomers();
   }
 
+  get filteredTransactions(): Transaction[] {
+    const q = this.searchTerm.trim().toLowerCase();
+
+    return this.transactions.filter(t => {
+      const matchesType =
+        this.typeFilter === 'All' ||
+        t.type.toLowerCase() === this.typeFilter.toLowerCase();
+
+      if (!matchesType) return false;
+      if (!q) return true;
+
+      const customerName = this.getCustomerName(t.customerId).toLowerCase();
+      return (
+        customerName.includes(q) ||
+        t.itemName.toLowerCase().includes(q) ||
+        String(t.transactionId || '').includes(q)
+      );
+    });
+  }
+
+  getCustomerName(customerId: number): string {
+    return this.customerMap.get(customerId) || `Customer #${customerId}`;
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return (parts[0] || 'C').slice(0, 2).toUpperCase();
+  }
+
   loadCustomers(): void {
     this.customerService.getCustomers().subscribe({
       next: (data) => {
         this.customers = data;
+        this.customerMap.clear();
+        for (const c of data) {
+          if (c.customerId !== undefined) {
+            this.customerMap.set(c.customerId, c.name);
+          }
+        }
         this.cdr.detectChanges();
       },
       error: (error) => {
@@ -86,7 +128,6 @@ export class Transactions implements OnInit {
       next: (data: Transaction[]) => {
         this.transactions = data;
         this.calculateTotals(data);
-
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -100,7 +141,6 @@ export class Transactions implements OnInit {
   }
 
   calculateTotals(data: Transaction[]): void {
-
     this.totalCredit = data
       .filter(t => t.type.toLowerCase() === 'credit')
       .reduce((sum, t) => sum + t.amount, 0);
@@ -117,34 +157,33 @@ export class Transactions implements OnInit {
     this.editingTransactionId = null;
     this.resetForm();
 
+    if (this.selectedCustomerId > 0) {
+      this.newTransaction.customerId = this.selectedCustomerId;
+    }
+
     this.showForm = true;
     this.errorMessage = '';
     this.successMessage = '';
   }
 
-editTransaction(transaction: Transaction): void {
-  alert('EDIT BUTTON CLICKED');
+  editTransaction(transaction: Transaction): void {
+    this.editingTransactionId = transaction.transactionId!;
 
-  this.editingTransactionId = transaction.transactionId!;
+    this.newTransaction = {
+      customerId: transaction.customerId,
+      itemName: transaction.itemName,
+      amount: transaction.amount,
+      type: transaction.type,
+      transactionDate: transaction.transactionDate
+    };
 
-  this.newTransaction = {
-    customerId: transaction.customerId,
-    itemName: transaction.itemName,
-    amount: transaction.amount,
-    type: transaction.type,
-    transactionDate: transaction.transactionDate
-  };
-
-  this.showForm = true;
-
-  console.log('Show Form:', this.showForm);
-console.log('Editing ID:', this.editingTransactionId);
-console.log('Transaction:', this.newTransaction);
-  this.cdr.detectChanges();
-}
+    this.showForm = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.cdr.detectChanges();
+  }
 
   addTransaction(): void {
-
     if (
       this.newTransaction.customerId <= 0 ||
       !this.newTransaction.itemName.trim() ||
@@ -169,9 +208,7 @@ console.log('Transaction:', this.newTransaction);
       : this.transactionService.addTransaction(this.newTransaction);
 
     request.subscribe({
-
       next: () => {
-
         this.saving = false;
         this.showForm = false;
 
@@ -190,11 +227,8 @@ console.log('Transaction:', this.newTransaction);
 
         this.cdr.detectChanges();
       },
-
       error: (error) => {
-
         console.error('Error saving transaction:', error);
-
         this.saving = false;
 
         this.errorMessage =
@@ -205,27 +239,28 @@ console.log('Transaction:', this.newTransaction);
 
         this.cdr.detectChanges();
       }
-
     });
   }
 
-  deleteTransaction(id: number): void {
-
-    const confirmed = confirm(
-      'Are you sure you want to delete this transaction?'
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
+  confirmDelete(id: number): void {
+    this.transactionIdToDelete = id;
     this.errorMessage = '';
     this.successMessage = '';
+  }
 
-    this.transactionService.deleteTransaction(id).subscribe({
+  cancelDelete(): void {
+    this.transactionIdToDelete = null;
+  }
 
+  executeDelete(): void {
+    if (this.transactionIdToDelete === null) return;
+
+    this.deleting = true;
+
+    this.transactionService.deleteTransaction(this.transactionIdToDelete).subscribe({
       next: () => {
-
+        this.deleting = false;
+        this.transactionIdToDelete = null;
         this.successMessage = 'Transaction deleted successfully!';
 
         this.loadTransactions();
@@ -236,23 +271,19 @@ console.log('Transaction:', this.newTransaction);
 
         this.cdr.detectChanges();
       },
-
       error: (error) => {
-
         console.error('Error deleting transaction:', error);
-
+        this.deleting = false;
+        this.transactionIdToDelete = null;
         this.errorMessage =
           error.error?.message ||
           'Unable to delete transaction.';
-
         this.cdr.detectChanges();
       }
-
     });
   }
 
   loadCustomerTransactions(): void {
-
     if (this.selectedCustomerId <= 0) {
       this.customerTransactions = [];
       this.customerCredit = 0;
@@ -264,9 +295,7 @@ console.log('Transaction:', this.newTransaction);
     this.transactionService
       .getTransactionsByCustomer(this.selectedCustomerId)
       .subscribe({
-
         next: (data) => {
-
           this.customerTransactions = data;
 
           this.customerCredit = data
@@ -282,26 +311,20 @@ console.log('Transaction:', this.newTransaction);
 
           this.cdr.detectChanges();
         },
-
         error: (error) => {
-
           console.error('Error loading customer transactions:', error);
-
-          this.errorMessage =
-            'Unable to load customer transactions.';
-
+          this.errorMessage = 'Unable to load customer transactions.';
           this.cdr.detectChanges();
         }
-
       });
   }
+
   cancelForm(): void {
-  this.showForm = false;
-  this.resetForm();
-}
+    this.showForm = false;
+    this.resetForm();
+  }
 
   resetForm(): void {
-
     this.newTransaction = {
       customerId: 0,
       itemName: '',
@@ -311,5 +334,4 @@ console.log('Transaction:', this.newTransaction);
 
     this.editingTransactionId = null;
   }
-
 }

@@ -1,52 +1,160 @@
+<div class="auth-shell">
 
-<div class="login-page">
-  <div class="login-card">
-
-    <div class="brand">
-      <h1>Hisabo</h1>
-      <p>Smart Digital Khata Management</p>
+  <!-- Left Showcase Panel -->
+  <section class="auth-hero">
+    <div class="auth-brand-row">
+      <div class="auth-brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          <path d="M8 7h8"></path>
+          <path d="M8 11h6"></path>
+        </svg>
+      </div>
+      <span>Hisabify</span>
     </div>
 
-    <h2>Welcome Back!</h2>
-    <p class="subtitle">Login to continue managing your business.</p>
-
-    <form (ngSubmit)="login()">
-
-      <div class="form-group">
-        <label>Email Address</label>
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="Enter your email"
-          required>
+    <div class="auth-hero-copy">
+      <div class="auth-hero-pill">
+        <span>Smart Digital Khata &amp; AI Ledger</span>
       </div>
-
-      <div class="form-group">
-        <label>Password</label>
-        <input
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          placeholder="Enter your password"
-          required>
-      </div>
-
-      <p class="error" *ngIf="errorMessage">
-        {{ errorMessage }}
+      <h1>Manage customer credit with clarity and confidence.</h1>
+      <p>
+        Track every credit and payment in real time, monitor outstanding balances, and unlock Gemini AI insights across your entire business.
       </p>
 
-      <button type="submit" [disabled]="loading">
-        {{ loading ? 'Logging in...' : 'Login' }}
-      </button>
+      <div class="auth-feature-list">
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <span>Dedicated ledger history for every customer</span>
+        </div>
 
-    </form>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <span>Instant credit, payment &amp; balance tracking</span>
+        </div>
 
-    <p class="register-link">
-      Don't have an account?
-      <a routerLink="/register">Register here</a>
-    </p>
+        <div class="auth-feature-item">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+            </svg>
+          </div>
+          <span>AI-powered cashflow &amp; customer risk analysis</span>
+        </div>
+      </div>
+    </div>
 
-  </div>
+    <div class="auth-hero-footer">
+      Hisabify Digital Khata System &middot; Secure JWT Workspace
+    </div>
+  </section>
+
+  <!-- Right Login Form -->
+  <section class="auth-form-panel">
+    <div class="auth-card">
+
+      <div class="auth-mobile-brand">
+        <div class="auth-brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <span style="font-weight: 800; font-size: 20px; color: var(--brand-900);">Hisabify</span>
+      </div>
+
+      <h2>Welcome back</h2>
+      <p class="subtitle auth-subtitle">Sign in to manage your customers, credits, and insights.</p>
+
+      <div class="alert alert-error" *ngIf="errorMessage">
+        <div class="alert-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ errorMessage }}</span>
+        </div>
+      </div>
+
+      <form (ngSubmit)="login()">
+        <div class="form-field">
+          <label for="login-email">Email Address</label>
+          <div class="input-icon-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <input
+              id="login-email"
+              class="form-control"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="owner@business.com"
+              autocomplete="email"
+              required>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <div class="input-icon-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input
+              id="login-password"
+              class="form-control has-toggle"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required>
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+              <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" y1="2" x2="22" y2="22"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit-btn" [disabled]="loading">
+          {{ loading ? 'Signing in...' : 'Sign In to Workspace' }}
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        New to Hisabify?
+        <a routerLink="/register">Create an account</a>
+      </p>
+
+    </div>
+  </section>
+
 </div>
-

@@ -1,6 +1,4 @@
-
 import { Component, OnInit } from '@angular/core';
-
 import {
   RouterOutlet,
   RouterLink,
@@ -8,7 +6,6 @@ import {
   Router,
   NavigationEnd
 } from '@angular/router';
-
 import { filter } from 'rxjs';
 import { Auth } from './services/auth';
 
@@ -26,6 +23,8 @@ export class App implements OnInit {
 
   showLayout = true;
   menuOpen = false;
+  userEmail = 'Business Owner';
+  userInitials = 'BO';
 
   constructor(
     private router: Router,
@@ -34,6 +33,7 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.updateLayout();
+    this.loadUserProfile();
 
     this.router.events
       .pipe(
@@ -41,6 +41,7 @@ export class App implements OnInit {
       )
       .subscribe(() => {
         this.updateLayout();
+        this.loadUserProfile();
         this.menuOpen = false;
       });
   }
@@ -52,6 +53,23 @@ export class App implements OnInit {
       url.startsWith('/login') ||
       url.startsWith('/register')
     );
+  }
+
+  private loadUserProfile(): void {
+    const email = localStorage.getItem('email');
+    if (email && email.trim()) {
+      this.userEmail = email;
+      const namePart = email.split('@')[0] || 'U';
+      const segments = namePart.split(/[._-]+/).filter(Boolean);
+      if (segments.length >= 2) {
+        this.userInitials = (segments[0][0] + segments[1][0]).toUpperCase();
+      } else {
+        this.userInitials = namePart.slice(0, 2).toUpperCase();
+      }
+    } else {
+      this.userEmail = 'Business Owner';
+      this.userInitials = 'BO';
+    }
   }
 
   toggleMenu(): void {

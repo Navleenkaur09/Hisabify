@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,11 +17,16 @@ export class Login {
   password = '';
   errorMessage = '';
   loading = false;
+  showPassword = false;
 
   constructor(
     private auth: Auth,
     private router: Router
   ) {}
+
+  togglePassword(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   login(): void {
     this.errorMessage = '';

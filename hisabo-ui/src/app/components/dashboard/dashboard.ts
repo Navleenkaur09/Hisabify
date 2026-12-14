@@ -1,8 +1,6 @@
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-
 
 import {
   Customer,
@@ -16,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })
@@ -24,6 +22,7 @@ export class Dashboard implements OnInit {
 
   customers: Customer[] = [];
   transactions: Transaction[] = [];
+  private customerMap = new Map<number, string>();
 
   totalCustomers = 0;
   totalCredit = 0;
@@ -45,15 +44,44 @@ export class Dashboard implements OnInit {
     this.loadDashboardData();
   }
 
-  loadDashboardData(): void {
+  get greeting(): string {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 
+  get collectionRate(): number {
+    if (this.totalCredit <= 0) return 0;
+    return Math.min(100, Math.round((this.totalPayments / this.totalCredit) * 100));
+  }
+
+  getCustomerName(customerId: number): string {
+    return this.customerMap.get(customerId) || `Customer #${customerId}`;
+  }
+
+  getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return (parts[0] || 'C').slice(0, 2).toUpperCase();
+  }
+
+  loadDashboardData(): void {
     this.loading = true;
+    this.errorMessage = '';
 
     this.customerService.getCustomers().subscribe({
       next: (data: Customer[]) => {
         this.customers = data;
         this.totalCustomers = data.length;
-
+        this.customerMap.clear();
+        for (const c of data) {
+          if (c.customerId !== undefined) {
+            this.customerMap.set(c.customerId, c.name);
+          }
+        }
         this.cdr.detectChanges();
       },
       error: (error) => {
@@ -66,7 +94,6 @@ export class Dashboard implements OnInit {
 
     this.transactionService.getTransactions().subscribe({
       next: (data: Transaction[]) => {
-
         this.transactions = data;
 
         this.totalCredit = data
@@ -85,7 +112,7 @@ export class Dashboard implements OnInit {
             new Date(b.transactionDate || '').getTime() -
             new Date(a.transactionDate || '').getTime()
           )
-          .slice(0, 5);
+          .slice(0, 6);
 
         this.loading = false;
         this.cdr.detectChanges();
