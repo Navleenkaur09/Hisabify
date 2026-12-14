@@ -15,7 +15,7 @@ interface AuthResponse {
 })
 export class Auth {
 
-  private apiUrl = `${environment.apiUrl}/Auth`;
+  private apiUrl = `${environment.apiUrl}Auth`;
 
   constructor(private http: HttpClient) {}
 
