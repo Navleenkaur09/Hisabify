@@ -29,6 +29,36 @@ export class Register {
     private router: Router
   ) {}
 
+  get hasMinLength(): boolean {
+    return this.password.length >= 6;
+  }
+
+  get hasUppercase(): boolean {
+    return /[A-Z]/.test(this.password);
+  }
+
+  get hasLowercase(): boolean {
+    return /[a-z]/.test(this.password);
+  }
+
+  get hasNumber(): boolean {
+    return /[0-9]/.test(this.password);
+  }
+
+  get hasSpecialChar(): boolean {
+    return /[^A-Za-z0-9]/.test(this.password);
+  }
+
+  get isPasswordValid(): boolean {
+    return (
+      this.hasMinLength &&
+      this.hasUppercase &&
+      this.hasLowercase &&
+      this.hasNumber &&
+      this.hasSpecialChar
+    );
+  }
+
   register(): void {
     this.errorMessage = '';
     this.successMessage = '';
@@ -38,13 +68,14 @@ export class Register {
       return;
     }
 
-    if (this.password !== this.confirmPassword) {
-      this.errorMessage = 'Passwords do not match.';
+    if (!this.isPasswordValid) {
+      this.errorMessage =
+        'Password must be at least 6 characters and include an uppercase letter, lowercase letter, number, and special character.';
       return;
     }
 
-    if (this.password.length < 6) {
-      this.errorMessage = 'Password must contain at least 6 characters.';
+    if (this.password !== this.confirmPassword) {
+      this.errorMessage = 'Passwords do not match.';
       return;
     }
 
@@ -63,8 +94,11 @@ export class Register {
         this.loading = false;
         if (error.status === 0) {
           this.errorMessage = 'Unable to reach the server. Please check your connection.';
-        } else if (Array.isArray(error.error) && error.error[0]?.description) {
-          this.errorMessage = error.error[0].description;
+        } else if (Array.isArray(error.error) && error.error.length > 0) {
+          this.errorMessage = error.error
+            .map((e: any) => e?.description)
+            .filter(Boolean)
+            .join(' ') || 'Registration failed. Please try again.';
         } else {
           this.errorMessage = extractApiError(error, 'Registration failed. Please try again.');
         }

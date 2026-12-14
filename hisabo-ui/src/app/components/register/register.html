@@ -151,6 +151,32 @@
               </svg>
             </button>
           </div>
+
+          <div class="password-rules" aria-live="polite">
+            <span class="rules-title">Password must include:</span>
+            <div class="rules-grid">
+              <div class="rule-item" [class.met]="hasMinLength">
+                <span class="rule-dot">{{ hasMinLength ? '✓' : '•' }}</span>
+                <span>At least 6 characters</span>
+              </div>
+              <div class="rule-item" [class.met]="hasUppercase">
+                <span class="rule-dot">{{ hasUppercase ? '✓' : '•' }}</span>
+                <span>Uppercase letter (A–Z)</span>
+              </div>
+              <div class="rule-item" [class.met]="hasLowercase">
+                <span class="rule-dot">{{ hasLowercase ? '✓' : '•' }}</span>
+                <span>Lowercase letter (a–z)</span>
+              </div>
+              <div class="rule-item" [class.met]="hasNumber">
+                <span class="rule-dot">{{ hasNumber ? '✓' : '•' }}</span>
+                <span>Number (0–9)</span>
+              </div>
+              <div class="rule-item rule-wide" [class.met]="hasSpecialChar">
+                <span class="rule-dot">{{ hasSpecialChar ? '✓' : '•' }}</span>
+                <span>Special character (e.g. !&#64;#$%^&amp;*)</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="form-field">

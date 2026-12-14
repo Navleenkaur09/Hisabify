@@ -1,1 +1,51 @@
-/* Auth styles are shared in src/styles.css */
+.password-rules {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.rules-title {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+
+.rule-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.rule-wide {
+  grid-column: 1 / -1;
+}
+
+.rule-dot {
+  font-weight: 700;
+  width: 12px;
+  text-align: center;
+}
+
+.rule-item.met {
+  color: var(--success-text);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .rules-grid {
+    grid-template-columns: 1fr;
+  }
+}
