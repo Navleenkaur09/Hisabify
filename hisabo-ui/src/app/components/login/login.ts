@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
+import { extractApiError } from '../../utils/ledger';
 
 @Component({
   selector: 'app-login',
@@ -45,8 +46,16 @@ export class Login {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage =
-          error.error?.message || 'Invalid email or password.';
+        if (error.status === 0) {
+          this.errorMessage = 'Unable to reach the server. Please check your connection.';
+        } else if (error.status >= 500) {
+          this.errorMessage = extractApiError(
+            error,
+            'Server error while signing in. Please verify backend database configuration.'
+          );
+        } else {
+          this.errorMessage = extractApiError(error, 'Invalid email or password.');
+        }
       }
     });
   }

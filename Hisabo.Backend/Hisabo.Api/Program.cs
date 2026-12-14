@@ -100,6 +100,8 @@ builder.Services.AddHttpClient<GeminiService>();
 
 var app = builder.Build();
 
+string? migrationError = null;
+
 // Apply pending EF Core migrations automatically on startup
 using (var scope = app.Services.CreateScope())
 {
@@ -111,6 +113,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception ex)
     {
+        migrationError = ex.InnerException?.Message ?? ex.Message;
         logger.LogError(ex, "An error occurred while applying database migrations.");
     }
 }
@@ -120,7 +123,28 @@ app.UseCors("AllowAngular");
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/", () => Results.Ok(new { status = "Hisabify API is running" }));
+app.MapGet("/", async (ApplicationDbContext db) =>
+{
+    bool canConnect = false;
+    string? dbError = null;
+    try
+    {
+        canConnect = await db.Database.CanConnectAsync();
+    }
+    catch (Exception ex)
+    {
+        dbError = ex.InnerException?.Message ?? ex.Message;
+    }
+
+    return Results.Ok(new
+    {
+        status = "Hisabify API is running",
+        databaseConnected = canConnect,
+        migrationStatus = migrationError == null ? "OK" : $"Error: {migrationError}",
+        dbError
+    });
+});
+
 app.MapControllers();
 
 app.Run();

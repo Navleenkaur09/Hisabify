@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
+import { extractApiError } from '../../utils/ledger';
 
 @Component({
   selector: 'app-register',
@@ -60,10 +61,13 @@ export class Register {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage =
-          error.error?.[0]?.description ||
-          error.error?.message ||
-          'Registration failed. Please try again.';
+        if (error.status === 0) {
+          this.errorMessage = 'Unable to reach the server. Please check your connection.';
+        } else if (Array.isArray(error.error) && error.error[0]?.description) {
+          this.errorMessage = error.error[0].description;
+        } else {
+          this.errorMessage = extractApiError(error, 'Registration failed. Please try again.');
+        }
       }
     });
   }
