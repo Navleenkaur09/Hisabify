@@ -26,17 +26,17 @@ export class Auth {
     });
   }
 
-  login(username: string, password: string): Observable<AuthResponse> {
+  login(username: string, email: string, password: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
       `${this.apiUrl}/login`,
-      { username, password }
+      { username, email, password }
     ).pipe(
       tap(response => {
         localStorage.setItem('token', response.token);
         if (response.email) {
           localStorage.setItem('email', response.email);
         }
-        localStorage.setItem('username', response.username || username);
+        localStorage.setItem('username', username || response.username || '');
       })
     );
   }

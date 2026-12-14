@@ -73,29 +73,33 @@ namespace Hisabo.Api.Controllers
         {
             try
             {
-                var identifier = !string.IsNullOrWhiteSpace(request.Username)
-                    ? request.Username.Trim()
-                    : request.Email.Trim();
+                var email = request.Email.Trim();
+                var username = request.Username.Trim();
 
-                if (string.IsNullOrWhiteSpace(identifier) ||
+                if ((string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(username)) ||
                     string.IsNullOrWhiteSpace(request.Password))
                 {
-                    return BadRequest("Username and password are required.");
+                    return BadRequest("Username, email, and password are required.");
                 }
 
-                var user = await _userManager.FindByNameAsync(identifier)
-                    ?? await _userManager.FindByEmailAsync(identifier);
+                var user = !string.IsNullOrWhiteSpace(email)
+                    ? await _userManager.FindByEmailAsync(email)
+                    : await _userManager.FindByNameAsync(username);
 
                 if (user == null ||
                     !await _userManager.CheckPasswordAsync(user, request.Password))
                 {
-                    return Unauthorized("Invalid username or password.");
+                    return Unauthorized("Invalid email or password.");
                 }
+
+                var displayUsername = !string.IsNullOrWhiteSpace(username)
+                    ? username
+                    : (user.UserName ?? email);
 
                 var claims = new[]
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id),
-                    new Claim(ClaimTypes.Name, user.UserName ?? ""),
+                    new Claim(ClaimTypes.Name, displayUsername),
                     new Claim(ClaimTypes.Email, user.Email ?? "")
                 };
 
@@ -119,7 +123,7 @@ namespace Hisabo.Api.Controllers
                 {
                     token = new JwtSecurityTokenHandler().WriteToken(token),
                     email = user.Email,
-                    username = user.UserName
+                    username = displayUsername
                 });
             }
             catch (Exception ex)
